@@ -5,6 +5,7 @@ import { TopAppBar } from "@/components/TopAppBar";
 import { FeedView } from "@/components/FeedView";
 import { Ticker } from "@/components/Ticker";
 import { HeroTap } from "@/components/HeroTap";
+import { ResumePill } from "@/components/ResumePill";
 import { Icon } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           <HeroTap />
           <p className="hero-sub">
             Tugas, wawancara, dan hal kecil yang ternyata punya cerita. Ditulis santai, dibaca cepat,
-            dan seluruh layarnya bisa kamu ganti dengan enam belas kombinasi warna tradisional Jepang.
+            dan seluruh layarnya bisa kamu ganti dengan sembilan puluh enam kombinasi warna tradisional Jepang.
           </p>
           <div className="hero-stats">
             <span className="stat-pill"><Icon name="article" size={14} /><b>{posts.length}</b> tulisan</span>
@@ -36,6 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             <span className="stat-pill"><Icon name="chat_bubble" size={14} /><b>{totalComments}</b> komentar</span>
           </div>
         </section>
+        <ResumePill />
         <Ticker posts={posts.slice(0, 6)} />
         <FeedView posts={posts} initialLabel={initialLabel} />
       </main>

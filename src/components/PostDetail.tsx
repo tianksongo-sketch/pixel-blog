@@ -6,8 +6,11 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Comment, PostCard, PostFull } from "@/lib/db";
 import { formatDate, hostOf, softenHtml } from "@/lib/utils";
 import { warm } from "@/lib/nav";
+import { onFrame } from "@/lib/perf";
+import { writeResume } from "@/lib/local";
 import { attachRipple, Avatar, Icon, LabelChip, RollingNumber, useParallax } from "./ui";
 import { LikeButton } from "./LikeButton";
+import { BookmarkButton } from "./BookmarkButton";
 import { ShareRow } from "./ShareButton";
 import { Comments } from "./Comments";
 import { Toc } from "./Toc";
@@ -50,20 +53,28 @@ export function PostDetail({ post, stats, comments, newer, older, views }: Props
     return () => clearTimeout(t);
   }, [post.id]);
 
+  /* simpan posisi baca untuk "Lanjutkan membaca" */
   useEffect(() => {
-    let raf = 0;
-    const upd = () => { raf = 0; setShowTop(scrollY > 700); };
-    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
-    upd(); addEventListener("scroll", on, { passive: true });
-    return () => { removeEventListener("scroll", on); if (raf) cancelAnimationFrame(raf); };
-  }, []);
+    let lastPct = -1, lastSave = 0;
+    return onFrame(y => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const pct = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      setShowTop(y > 700);
+      if (Math.abs(pct - lastPct) < 0.02) return;
+      lastPct = pct;
+      const now = Date.now();
+      if (now - lastSave < 900) return;
+      lastSave = now;
+      writeResume({ id: post.id, title: post.title, pct, ts: now });
+    });
+  }, [post.id, post.title]);
 
   useEffect(() => { warm(router, newer ? `/post/${newer.id}` : "/"); if (older) warm(router, `/post/${older.id}`); }, [router, newer, older]);
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: ANCHOR }} />
-      <motion.main className="container page article" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, ease: [.22, 1, .36, 1] }}>
+      <motion.main className="container page article" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/" prefetch>Beranda</Link><Icon name="chevron_right" size={14} /><span>{post.title}</span>
         </nav>
@@ -95,6 +106,7 @@ export function PostDetail({ post, stats, comments, newer, older, views }: Props
         <ShareRow post={post} />
         <div className="detail-actions">
           <LikeButton postId={post.id} count={stats.likes} liked={stats.liked} />
+          <BookmarkButton id={post.id} title={post.title} readMin={post.readMin} />
           <button className="btn b-text act" onPointerDown={attachRipple} aria-label="Lihat komentar"
             onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             <Icon name="chat_bubble" size={20} /><RollingNumber value={stats.comments} />

@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { INDEX, QUICK, moodOf } from "@/lib/theme";
 import { loadMotion, setMotion, pop, buzz } from "@/lib/motion";
 import { onFrame } from "@/lib/perf";
+import { readLib, petalsOn, setPetals } from "@/lib/local";
+import { burstAt, centerOf } from "@/lib/fx";
 import { attachRipple, Icon } from "./ui";
 import { AppearancePicker } from "./AppearancePicker";
+import { LibrarySheet } from "./LibrarySheet";
+import { Petals } from "./Petals";
 import { useApp } from "./Providers";
 
 export function TopAppBar({ title, back = false, large = false }: { title: string; back?: boolean; large?: boolean }) {
@@ -14,11 +18,21 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
   const router = useRouter();
   const { seed, setTheme, adminUi, lockAdminUi } = useApp();
   const [open, setOpen] = useState(false);
+  const [libOpen, setLibOpen] = useState(false);
+  const [libN, setLibN] = useState(0);
   const [sound, setSound] = useState(true);
+  const [petal, setPetal] = useState(false);
+  const [wig, setWig] = useState(0);
   const ringRef = useRef<SVGCircleElement>(null);
+  const markRef = useRef<HTMLSpanElement>(null);
   const isPost = typeof window !== "undefined" && window.location.pathname.startsWith("/post/");
 
-  useEffect(() => { setSound(loadMotion().sound); }, []);
+  useEffect(() => { setSound(loadMotion().sound); setPetal(petalsOn()); setLibN(readLib().length); }, []);
+  useEffect(() => {
+    const load = () => setLibN(readLib().length);
+    addEventListener("px:lib", load);
+    return () => removeEventListener("px:lib", load);
+  }, []);
   useEffect(() => {
     const o = () => setOpen(true);
     addEventListener("px:open-theme", o);
@@ -47,10 +61,23 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
   }, [isPost]);
 
   const toggleSound = () => { const v = !sound; setSound(v); setMotion({ sound: v }); if (v) pop(880); buzz(6); };
+  const togglePetal = () => {
+    const v = !petal; setPetal(v); setPetals(v);
+    if (v) { const m = moodOf(seed); const c = centerOf(markRef.current); burstAt(c.x, c.y, [m.a1, m.a2, m.a3], 10); }
+    pop(v ? 820 : 420); buzz(6);
+  };
+  const wiggle = () => {
+    setWig(Date.now());
+    const m = moodOf(seed); const c = centerOf(markRef.current);
+    burstAt(c.x, c.y, [m.a1, m.a2, m.a3, m.a4], 8);
+    pop(700); buzz(8);
+  };
+
   const quick = QUICK.map(id => INDEX.find(e => e.id === id)!).filter(Boolean);
 
   return (
     <>
+      <Petals />
       <header className="topbar">
         <div className="topbar-in container">
           {back ? (
@@ -58,8 +85,8 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
               <Link href="/" prefetch className="tb-btn" aria-label="Kembali ke beranda" onPointerDown={attachRipple}><Icon name="arrow_back" size={20} /></Link>
             </span>
           ) : (
-            <Link href="/" prefetch className="tb-brand" aria-label="F4KUYY" data-tour="nav">
-              <span className="tb-mark"><Icon name="bolt" size={18} fill /></span>
+            <Link href="/" prefetch className="tb-brand" aria-label="F4KUYY" data-tour="nav" onPointerDown={wiggle}>
+              <span key={wig || "m"} ref={markRef} className={`tb-mark${wig ? " wiggle" : ""}`}><Icon name="bolt" size={18} fill /></span>
               <span className="tb-name">F4KUYY</span>
             </Link>
           )}
@@ -77,12 +104,23 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
               {quick.map(e => (
                 <button key={e.id} className={`mood-dot${seed === e.id ? " on" : ""}`} style={{ background: e.bg }}
                   aria-label={e.ro} aria-pressed={seed === e.id} title={`${e.jp} · ${e.ro}`}
-                  onClick={() => { setTheme(e.id); buzz(8); }} />
+                  onClick={ev => { setTheme(e.id); const m = moodOf(e.id); const c = centerOf(ev.currentTarget); burstAt(c.x, c.y, [m.a1, m.a2, m.a3], 8); buzz(8); }} />
               ))}
             </div>
             <button className="tb-btn" data-tour="palette" aria-label="Atlas warna" title="Atlas warna · 96 suasana"
               onClick={() => { setOpen(true); pop(620); }}>
               <Icon name="palette" size={19} />
+            </button>
+            <span className="tb-wrap">
+              <button className="tb-btn" aria-label={`Pustaka simpanan, ${libN} tulisan`} title="Pustaka simpanan"
+                onClick={() => { setLibOpen(true); pop(660); }}>
+                <Icon name="bookmark" size={19} fill={libN > 0} />
+              </button>
+              {libN > 0 && <span className="tb-badge" aria-hidden="true">{libN}</span>}
+            </span>
+            <button className={`tb-btn${petal ? " on" : ""}`} aria-label={petal ? "Matikan hujan kelopak" : "Nyalakan hujan kelopak"}
+              title={petal ? "Kelopak aktif" : "Kelopak mati"} onClick={togglePetal}>
+              <Icon name="local_florist" size={19} />
             </button>
             <button className="tb-btn" aria-label="Panduan penggunaan" title="Panduan penggunaan"
               onClick={() => { dispatchEvent(new Event("px:open-tour")); pop(700); }}>
@@ -106,6 +144,7 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
         </div>
       </header>
       <AppearancePicker open={open} onClose={() => setOpen(false)} />
+      <LibrarySheet open={libOpen} onClose={() => setLibOpen(false)} />
     </>
   );
 }
