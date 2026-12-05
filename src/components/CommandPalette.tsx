@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { overlayEnter, overlayLeave, suppressNextPop } from "@/lib/overlay";
-import { MOODS, FAMILIES, randomSeed } from "@/lib/theme";
+import { INDEX, FAMILIES, moodOf, randomSeed } from "@/lib/theme";
 import { pop, buzz } from "@/lib/motion";
 import { Icon } from "./ui";
 import { useApp } from "./Providers";
@@ -50,6 +50,7 @@ export function CommandPalette() {
 
   const rows = useMemo<Row[]>(() => {
     const n = q.trim().toLowerCase();
+    const moods = INDEX.map(e => moodOf(e.id));
     const acts: Row[] = [
       { key: "h", group: "Aksi", icon: "home", title: "Beranda", sub: "Semua tulisan", run: () => go("/") },
       { key: "a", group: "Aksi", icon: "info", title: "Tentang", sub: "Tentang blog ini", run: () => go("/about") },
@@ -61,19 +62,19 @@ export function CommandPalette() {
       ] : []),
       ...FAMILIES.filter(f => f.id !== "semua" && f.id !== "favorit").map(f => ({
         key: `f-${f.id}`, group: "Keluarga warna", icon: "filter_alt", title: f.label,
-        sub: `${MOODS.filter(m => m.family === f.id).length} suasana · acak satu`,
-        run: () => { const pool = MOODS.filter(m => m.family === f.id); setTheme(pool[Math.floor(Math.random() * pool.length)].id); close(); }
+        sub: `${moods.filter(m => m.family === f.id).length} suasana · acak satu`,
+        run: () => { const pool = moods.filter(m => m.family === f.id); setTheme(pool[Math.floor(Math.random() * pool.length)].id); close(); }
       })),
       { key: "rss", group: "Aksi", icon: "rss_feed", title: "Langganan RSS", sub: "/feed.xml", run: () => { open("/feed.xml", "_blank", "noopener"); close(); } },
       { key: "cp", group: "Aksi", icon: "link", title: "Salin tautan beranda", sub: typeof window !== "undefined" ? location.origin : "", run: () => { void navigator.clipboard?.writeText(location.origin).then(() => snack("Tautan disalin")).catch(() => snack("Gagal menyalin")); close(); } }
     ];
-    const moods: Row[] = MOODS
+    const moodRows: Row[] = moods
       .filter(m => !n || (m.name + m.jp + m.combo + m.id + m.family).toLowerCase().includes(n))
       .slice(0, n ? 12 : 6)
       .map(m => ({ key: `m-${m.id}`, group: "Atlas warna", icon: "circle", title: `${m.jp} · ${m.name}`, sub: m.combo, run: () => { setTheme(m.id); close(); } }));
     const posts: Row[] = items.filter(i => !n || (i.title + i.excerpt + i.labels.join(" ")).toLowerCase().includes(n)).slice(0, 8)
       .map(i => ({ key: `p-${i.id}`, group: "Tulisan", icon: "article", title: i.title, sub: `${i.readMin} mnt baca`, run: () => go(`/post/${i.id}`) }));
-    return [...posts, ...moods, ...acts.filter(a => !n || (a.title + a.sub).toLowerCase().includes(n))];
+    return [...posts, ...moodRows, ...acts.filter(a => !n || (a.title + a.sub).toLowerCase().includes(n))];
   }, [q, items, seed, adminUi, close, go, setTheme, snack, lockAdminUi]);
 
   useEffect(() => { setCur(0); }, [q]);

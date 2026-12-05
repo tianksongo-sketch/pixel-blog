@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
 import "./globals.css";
-import "./fix.css";
 import "./appearance.css";
+import "./fix.css";
 import { isSeed, randomSeed, schemeVars, themeCss, moodOf } from "@/lib/theme";
 import { siteUrl } from "@/lib/utils";
 import { defaultOgImage, SITE_DESC } from "@/lib/seo";
@@ -12,6 +12,8 @@ import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
 import { CommandPalette } from "@/components/CommandPalette";
+import { Perf } from "@/components/Perf";
+import { Onboarding } from "@/components/Onboarding";
 
 export const dynamic = "force-dynamic";
 
@@ -48,13 +50,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const name = c.get("px_name")?.value ?? null;
   const hasVid = !!c.get("px_vid")?.value;
   const m = moodOf(seed);
-  const { light } = schemeVars(seed);
-  const style = Object.fromEntries(Object.entries(light).map(([k, v]) => [`--md-${k}`, v])) as CSSProperties;
+  const style = Object.fromEntries(Object.entries(schemeVars(seed).light).map(([k, v]) => [`--md-${k}`, v])) as CSSProperties;
   const base = siteUrl();
   const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "F4KUYY", url: base, inLanguage: "id-ID", potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${base}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } };
 
   return (
-    <html lang="id" data-mood={m.id} data-tone={m.dark ? "dark" : "light"} data-motion="full" style={style}>
+    <html lang="id" data-mood={m.id} data-tone={m.dark ? "dark" : "light"} data-motion="full" data-scrolling="0" style={style}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -67,10 +68,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <Providers initial={{ seed, mode: "auto", consent, name, hasVid }}>
+          <Perf />
           <PageShell>{children}</PageShell>
           <Footer />
           <BottomNav />
           <CommandPalette />
+          <Onboarding />
         </Providers>
       </body>
     </html>

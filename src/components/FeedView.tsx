@@ -12,7 +12,10 @@ export function FeedView({ posts, initialLabel }: { posts: PostWithStats[]; init
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const focus = () => { inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inputRef.current?.focus(), 300); };
+    const focus = () => {
+      inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => inputRef.current?.focus(), 300);
+    };
     addEventListener("px:focus-search", focus);
     return () => removeEventListener("px:focus-search", focus);
   }, []);
@@ -38,7 +41,7 @@ export function FeedView({ posts, initialLabel }: { posts: PostWithStats[]; init
   return (
     <>
       <div className="tools">
-        <div className="search">
+        <div className="search" data-tour="search">
           <Icon name="search" size={20} />
           <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Cari tulisan…" aria-label="Cari tulisan" />
           {q && <button className="btn b-icon" style={{ width: 34, height: 34, minHeight: 34, boxShadow: "none", borderWidth: 0 }} onPointerDown={attachRipple} onClick={() => setQ("")} aria-label="Bersihkan"><Icon name="close" size={17} /></button>}
@@ -68,16 +71,20 @@ export function FeedView({ posts, initialLabel }: { posts: PostWithStats[]; init
       {shown.length === 0 ? (
         <div className="empty">
           <Icon name={posts.length ? "search_off" : "edit_note"} size={52} />
-          <p style={{ marginTop: 14, fontWeight: 700 }}>{posts.length ? "Tidak ada yang cocok. Coba kata lain." : "Belum ada tulisan. Buka panel admin untuk menulis."}</p>
+          <p style={{ marginTop: 14, fontWeight: 700 }}>{posts.length ? "Tidak ada yang cocok. Coba kata lain." : "Belum ada tulisan."}</p>
           {posts.length > 0 && filtered && (
             <button className="btn b-tonal" style={{ marginTop: 18 }} onPointerDown={attachRipple} onClick={() => { setQ(""); setLabel(null); }}>
-              <Icon name="filter_alt_off" size={17} />Hapus filter
+              <Icon name="filter_alt_off" size={17} />Hapus saringan
             </button>
           )}
         </div>
       ) : (
         <div className="grid">
-          {shown.map((p, i) => <div key={p.id} className="cell"><PostCard post={p} index={i} onLabel={l => setLabel(l)} /></div>)}
+          {shown.map((p, i) => (
+            <div key={p.id} className="cell" data-tour={i === 0 ? "card" : undefined}>
+              <PostCard post={p} index={i} onLabel={l => setLabel(l)} first={i === 0} />
+            </div>
+          ))}
         </div>
       )}
     </>

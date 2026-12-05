@@ -1,2 +1,2 @@
-export const BUILD = "wada-atlas-96";
-export const BUILD_LABEL = "Wada Atlas · 96";
+export const BUILD = "flow-smooth-1";
+export const BUILD_LABEL = "Smooth Flow";
