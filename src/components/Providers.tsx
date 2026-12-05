@@ -7,9 +7,11 @@ import { loadMotion, pop, chime, buzz } from "@/lib/motion";
 import { reducedMotion } from "@/lib/utils";
 import { Btn, Dialog, Icon, Sheet } from "./ui";
 
-export type AdminTapTarget = "brand" | "glance";
+export type AdminTapTarget = "badge" | "title" | "brand" | "glance";
+export type AdminStage = "idle" | "armed";
 export type AppState = {
-  seed: string; mode: Mode; consent: string | null; name: string | null; hasVid: boolean; adminUi: boolean;
+  seed: string; mode: Mode; consent: string | null; name: string | null; hasVid: boolean;
+  adminUi: boolean; adminStage: AdminStage; badgeTaps: number; titleTaps: number;
   setTheme: (seed: string, origin?: { x: number; y: number }) => void;
   setMode: (m: Mode) => void;
   snack: (msg: string) => void;
@@ -27,8 +29,9 @@ type Initial = { seed: string; mode: Mode; consent: string | null; name: string 
 async function pj(url: string, body: unknown) { return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
 const ERR = /gagal|tidak bisa|menolak|error|salah|terlalu/i;
 const AK = "px:adminui";
-const TAPS_NEEDED = 3;
-const TAP_WINDOW = 1600;
+
+const BADGE_N = 5, TITLE_N = 3;
+const BADGE_WIN = 4500, TITLE_WIN = 3500, ARM_TTL = 14000;
 
 export function Providers({ initial, children }: { initial: Initial; children: ReactNode }) {
   const router = useRouter();
@@ -37,13 +40,20 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   const [name, setName] = useState(initial.name);
   const [hasVid, setHasVid] = useState(initial.hasVid);
   const [adminUi, setAdminUi] = useState(false);
+  const [stage, setStage] = useState<AdminStage>("idle");
+  const [badgeTaps, setBadgeTaps] = useState(0);
+  const [titleTaps, setTitleTaps] = useState(0);
   const [msg, setMsg] = useState<{ m: string; id: number } | null>(null);
   const [cSheet, setCSheet] = useState(false);
   const [cDlg, setCDlg] = useState(false);
   const pending = useRef<(() => void) | null>(null);
   const seedRef = useRef(seed); seedRef.current = seed;
   const adminRef = useRef(adminUi); adminRef.current = adminUi;
-  const taps = useRef<number[]>([]);
+  const stageRef = useRef(stage); stageRef.current = stage;
+  const bTaps = useRef<number[]>([]);
+  const tTaps = useRef<number[]>([]);
+  const armTimer = useRef<number | null>(null);
+  const decayTimer = useRef<number | null>(null);
 
   const snack = useCallback((m: string) => setMsg({ m, id: Date.now() }), []);
   useEffect(() => { loadMotion(); }, []);
@@ -51,6 +61,7 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   useEffect(() => { try { if (localStorage.getItem(AK) === "1") setAdminUi(true); } catch {} }, []);
   useEffect(() => { if (initial.consent !== null) return; const t = setTimeout(() => setCSheet(true), 1100); return () => clearTimeout(t); }, []);
   useEffect(() => { const on = () => updateThemeMetas(seedRef.current); addEventListener("resize", on, { passive: true }); return () => removeEventListener("resize", on); }, []);
+  useEffect(() => () => { if (armTimer.current) clearTimeout(armTimer.current); if (decayTimer.current) clearTimeout(decayTimer.current); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); router.push("/admin"); }
@@ -68,6 +79,7 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     try { const r = await pj("/api/name", { name: n }); if (r.status === 403) return "consent"; if (!r.ok) return "error"; setName(n); return "ok"; } catch { return "error"; }
   }, []);
   const setMode = useCallback((_m: Mode) => {}, []);
+
   const setTheme = useCallback((next: string, origin?: { x: number; y: number }) => {
     const apply = () => { applyThemeDom(next); setSeed(next); pj("/api/theme", { seed: next, mode: "auto" }).catch(() => {}); };
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
@@ -84,37 +96,80 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     pop(760);
   }, []);
 
+  const resetGesture = useCallback(() => {
+    bTaps.current = []; tTaps.current = [];
+    setBadgeTaps(0); setTitleTaps(0); setStage("idle");
+    if (armTimer.current) { clearTimeout(armTimer.current); armTimer.current = null; }
+    if (decayTimer.current) { clearTimeout(decayTimer.current); decayTimer.current = null; }
+  }, []);
+
   const unlockAdminUi = useCallback(() => {
-    if (adminRef.current) { snack("Mode admin sudah aktif"); return; }
-    setAdminUi(true); taps.current = [];
+    if (adminRef.current) { snack("Mode admin sudah aktif"); resetGesture(); return; }
+    setAdminUi(true); resetGesture();
     try { localStorage.setItem(AK, "1"); } catch {}
     chime(); buzz([12, 40, 18]);
     snack("Mode admin aktif — ketuk pensil untuk masuk Studio");
-  }, [snack]);
+  }, [snack, resetGesture]);
 
-  /* Tiga ketukan cepat pada logo = masuk mode admin. */
+  /* Tahap 1: "Catatan segar" 5×. Tahap 2: judul besar 3×. */
   const registerAdminTap = useCallback((t: AdminTapTarget) => {
-    if (t !== "brand") return;
+    if (t !== "badge" && t !== "title") return;
+    if (adminRef.current) { snack("Mode admin sudah aktif"); return; }
     const now = Date.now();
-    taps.current = [...taps.current.filter(x => now - x <= TAP_WINDOW), now];
-    if (taps.current.length >= TAPS_NEEDED) { unlockAdminUi(); return; }
-    if (adminRef.current) return;
-    const left = TAPS_NEEDED - taps.current.length;
-    pop(520 + taps.current.length * 120); buzz(6);
-    snack(`${left} ketukan lagi pada logo…`);
+
+    if (t === "badge") {
+      if (stageRef.current === "armed") { pop(880); buzz(6); snack("Sekarang ketuk judul besarnya 3×"); return; }
+      bTaps.current = [...bTaps.current.filter(x => now - x <= BADGE_WIN), now];
+      const n = bTaps.current.length;
+      setBadgeTaps(n);
+      if (decayTimer.current) clearTimeout(decayTimer.current);
+      decayTimer.current = window.setTimeout(() => { bTaps.current = []; setBadgeTaps(0); }, BADGE_WIN + 120);
+      if (n >= BADGE_N) {
+        bTaps.current = []; setBadgeTaps(0); setStage("armed");
+        if (decayTimer.current) { clearTimeout(decayTimer.current); decayTimer.current = null; }
+        pop(980); buzz([10, 26, 10]);
+        snack("Terkunci setengah. Ketuk judul besarnya 3×");
+        armTimer.current = window.setTimeout(() => {
+          tTaps.current = []; setTitleTaps(0); setStage("idle");
+          snack("Waktu habis. Ulangi dari Catatan segar 5×");
+        }, ARM_TTL);
+        return;
+      }
+      pop(480 + n * 90); buzz(6);
+      snack(`${BADGE_N - n} ketukan lagi pada Catatan segar`);
+      return;
+    }
+
+    if (stageRef.current !== "armed") {
+      pop(300); buzz(4);
+      snack("Ketuk Catatan segar 5× dulu, baru judulnya");
+      return;
+    }
+    tTaps.current = [...tTaps.current.filter(x => now - x <= TITLE_WIN), now];
+    const n = tTaps.current.length;
+    setTitleTaps(n);
+    if (n >= TITLE_N) {
+      if (armTimer.current) { clearTimeout(armTimer.current); armTimer.current = null; }
+      unlockAdminUi();
+      return;
+    }
+    pop(640 + n * 140); buzz(8);
+    snack(`${TITLE_N - n} ketukan lagi pada judul`);
   }, [snack, unlockAdminUi]);
 
   const lockAdminUi = useCallback(() => {
-    setAdminUi(false); taps.current = [];
+    setAdminUi(false); resetGesture();
     try { localStorage.removeItem(AK); } catch {}
     pop(360); buzz(10);
     snack("Mode admin dikunci");
-  }, [snack]);
+  }, [snack, resetGesture]);
 
   const state = useMemo<AppState>(() => ({
-    seed, mode: "auto", consent, name, hasVid, adminUi, setTheme, setMode, snack,
-    allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, unlockAdminUi, lockAdminUi
-  }), [seed, consent, name, hasVid, adminUi, setTheme, setMode, snack, allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, unlockAdminUi, lockAdminUi]);
+    seed, mode: "auto", consent, name, hasVid, adminUi, adminStage: stage, badgeTaps, titleTaps,
+    setTheme, setMode, snack, allowConsent, denyConsent, requireConsent, saveName,
+    registerAdminTap, unlockAdminUi, lockAdminUi
+  }), [seed, consent, name, hasVid, adminUi, stage, badgeTaps, titleTaps, setTheme, setMode, snack,
+    allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, unlockAdminUi, lockAdminUi]);
 
   const bad = !!msg && ERR.test(msg.m);
   return (
@@ -124,7 +179,6 @@ export function Providers({ initial, children }: { initial: Initial; children: R
         <AnimatePresence>
           {msg && (
             <motion.div key={msg.id} className="snackbar" role={bad ? "alert" : "status"}
-              style={bad ? { boxShadow: "5px 5px 0 var(--md-bad)" } : undefined}
               initial={{ opacity: 0, y: 26, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: .96 }} transition={{ type: "spring", stiffness: 520, damping: 30 }}>
               <Icon name={bad ? "error" : "check_circle"} size={19} />{msg.m}

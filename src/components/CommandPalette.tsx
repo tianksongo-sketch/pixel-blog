@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { overlayEnter, overlayLeave, suppressNextPop } from "@/lib/overlay";
-import { MOODS, randomSeed } from "@/lib/theme";
+import { MOODS, FAMILIES, randomSeed } from "@/lib/theme";
 import { pop, buzz } from "@/lib/motion";
 import { Icon } from "./ui";
 import { useApp } from "./Providers";
@@ -52,13 +52,23 @@ export function CommandPalette() {
     const n = q.trim().toLowerCase();
     const acts: Row[] = [
       { key: "h", group: "Aksi", icon: "home", title: "Beranda", sub: "Semua tulisan", run: () => go("/") },
-      { key: "a", group: "Aksi", icon: "info", title: "Tentang & panduan admin", sub: "Cara masuk mode admin", run: () => go("/about") },
+      { key: "a", group: "Aksi", icon: "info", title: "Tentang & panduan admin", sub: "Catatan segar 5× lalu judul 3×", run: () => go("/about") },
       { key: "s", group: "Aksi", icon: "edit_note", title: "Panel admin", sub: "Tulis & kelola", run: () => go("/admin") },
+      { key: "at", group: "Aksi", icon: "palette", title: "Buka atlas warna", sub: "16 kombinasi tradisional", run: () => { close(); dispatchEvent(new Event("px:open-theme")); } },
       adminUi
         ? { key: "lo", group: "Aksi", icon: "logout", title: "Keluar mode admin", sub: "Kunci pintasan admin", run: () => { lockAdminUi(); close(); } }
-        : { key: "lu", group: "Aksi", icon: "lock_open", title: "Aktifkan mode admin", sub: "Buka pintasan admin", run: () => { unlockAdminUi(); close(); } },
-      { key: "r", group: "Aksi", icon: "casino", title: "Acak suasana", sub: "Warna baru seketika", run: () => { setTheme(randomSeed(seed)); close(); } },
-      ...MOODS.map(m => ({ key: `m-${m.id}`, group: "Suasana", icon: "palette", title: m.name, sub: m.tag, run: () => { setTheme(m.id); close(); } })),
+        : { key: "lu", group: "Aksi", icon: "lock_open", title: "Aktifkan mode admin", sub: "Lewati gestur", run: () => { unlockAdminUi(); close(); } },
+      { key: "r", group: "Aksi", icon: "casino", title: "Acak suasana", sub: "Kombinasi baru seketika", run: () => { setTheme(randomSeed(seed)); close(); } },
+      ...MOODS.map(m => ({
+        key: `m-${m.id}`, group: "Atlas warna", icon: "circle",
+        title: `${m.jp} · ${m.name}`, sub: m.combo,
+        run: () => { setTheme(m.id); close(); }
+      })),
+      ...FAMILIES.filter(f => f.id !== "semua").map(f => ({
+        key: `f-${f.id}`, group: "Keluarga", icon: "filter_alt", title: f.label,
+        sub: `${MOODS.filter(m => m.family === f.id).length} kombinasi`,
+        run: () => { const pool = MOODS.filter(m => m.family === f.id); setTheme(pool[Math.floor(Math.random() * pool.length)].id); close(); }
+      })),
       { key: "rss", group: "Aksi", icon: "rss_feed", title: "Langganan RSS", sub: "/feed.xml", run: () => { open("/feed.xml", "_blank", "noopener"); close(); } },
       { key: "cp", group: "Aksi", icon: "link", title: "Salin tautan beranda", sub: typeof window !== "undefined" ? location.origin : "", run: () => { void navigator.clipboard?.writeText(location.origin).then(() => snack("Tautan disalin")).catch(() => snack("Gagal menyalin")); close(); } }
     ];
@@ -92,7 +102,7 @@ export function CommandPalette() {
             transition={{ type: "spring", stiffness: 440, damping: 30 }}>
             <div className="pal-input">
               <Icon name="search" size={21} />
-              <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Cari tulisan atau perintah…" aria-label="Cari" />
+              <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Cari tulisan, warna, atau perintah…" aria-label="Cari" />
               <kbd className="pal-key">ESC</kbd>
             </div>
             <div className="pal-list" ref={listRef}>

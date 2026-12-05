@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
 import "./globals.css";
 import "./fix.css";
+import "./appearance.css";
 import { isSeed, randomSeed, schemeVars, themeCss, moodOf } from "@/lib/theme";
 import { siteUrl } from "@/lib/utils";
 import { defaultOgImage, SITE_DESC } from "@/lib/seo";
@@ -32,8 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export async function generateViewport(): Promise<Viewport> {
   const c = await cookies();
   const raw = c.get("px_theme")?.value;
-  const m = moodOf(isSeed(raw) ? raw : "lemon");
-  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: m.bg, colorScheme: "light" };
+  const m = moodOf(isSeed(raw) ? raw : "yamabuki");
+  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: m.bg, colorScheme: m.dark ? "dark" : "light" };
 }
 
 const ICONS = `(function(){var d=document;function on(){d.documentElement.classList.add('icons-on')}
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "F4KUYY", url: base, inLanguage: "id-ID", potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${base}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } };
 
   return (
-    <html lang="id" data-mood={m.id} data-motion="full" style={style}>
+    <html lang="id" data-mood={m.id} data-tone={m.dark ? "dark" : "light"} data-motion="full" style={style}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

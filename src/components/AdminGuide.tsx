@@ -6,7 +6,7 @@ import { useApp } from "./Providers";
 import { buzz, pop } from "@/lib/motion";
 
 export function AdminGuide() {
-  const { adminUi, unlockAdminUi, lockAdminUi } = useApp();
+  const { adminUi, adminStage, unlockAdminUi, lockAdminUi } = useApp();
   const router = useRouter();
 
   return (
@@ -15,33 +15,35 @@ export function AdminGuide() {
         <Icon name="shield_person" size={22} />
         <b>Masuk mode admin</b>
         <span className={`guide-badge ${adminUi ? "on" : "off"}`}>
-          <Icon name={adminUi ? "lock_open" : "lock"} size={12} />{adminUi ? "Aktif" : "Terkunci"}
+          <Icon name={adminUi ? "lock_open" : "lock"} size={12} />
+          {adminUi ? "Aktif" : adminStage === "armed" ? "Tahap 2" : "Terkunci"}
         </span>
       </div>
 
       <ol className="steps">
         <li>
-          Buka <b>Beranda</b>, lalu ketuk logo <b>⚡ F4KUYY</b> di kiri atas <b>3× cepat</b> — semua dalam
-          1,6 detik. Setiap ketukan berbunyi dan menghitung sisa ketukan lewat pesan kecil di bawah layar.
+          Di <b>Beranda</b>, ketuk badge <b>CATATAN SEGAR</b> di atas judul sebanyak <b>5×</b> —
+          semua dalam 4,5 detik. Titik kecil di badge menghitung progres, dan badge berubah jadi
+          <b> Terbuka setengah</b> saat tahap pertama lolos.
         </li>
         <li>
-          Setelah berhasil, dua tombol baru muncul di bar atas: <b>pensil</b> berwarna aksen untuk membuka
-          Studio, dan <b>tombol keluar</b> berwarna gelap dengan ikon <kbd>⎋</kbd> untuk mengunci kembali.
+          Lalu ketuk judul besar <b>“Baca yang bikin penasaran.”</b> sebanyak <b>3×</b> dalam 3,5 detik.
+          Judul akan berpendar selama tahap ini terbuka. Kalau didiamkan 14 detik, gestur reset otomatis.
         </li>
         <li>
-          Ketuk <b>pensil</b> untuk masuk halaman Studio. Masukkan <b>password admin</b> di sana —
-          mode admin hanya membuka pintasan, password tetap wajib untuk mengubah data.
+          Dua tombol muncul di bar atas: <b>pensil</b> berwarna aksen untuk membuka Studio, dan
+          <b> tombol keluar gelap</b> berikon <kbd>⎋</kbd> untuk mengunci kembali.
         </li>
         <li>
-          Untuk keluar, ketuk <b>tombol keluar</b> di bar atas, atau buka sheet <b>Warna</b> dan tekan
-          <b> Keluar</b> pada baris Mode admin. Status tersimpan per perangkat.
+          Ketuk pensil, lalu masukkan <b>password admin</b> di Studio. Gestur hanya membuka pintasan —
+          password tetap wajib untuk mengubah data.
         </li>
       </ol>
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
-        <span className="tapdemo"><Icon name="bolt" size={14} />× 3</span>
+        <span className="tapdemo"><Icon name="bolt" size={14} />Catatan segar × 5</span>
+        <span className="tapdemo"><Icon name="title" size={14} />Judul × 3</span>
         <span className="tapdemo"><Icon name="keyboard" size={14} />Ctrl + Shift + A</span>
-        <span className="tapdemo"><Icon name="copyright" size={14} />× 5 di footer</span>
       </div>
 
       <div className="guide-acts">
