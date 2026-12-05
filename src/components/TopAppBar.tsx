@@ -1,14 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MOODS } from "@/lib/theme";
+import { MOODS, QUICK } from "@/lib/theme";
 import { loadMotion, setMotion, pop, buzz } from "@/lib/motion";
 import { attachRipple, Icon } from "./ui";
 import { AppearancePicker } from "./AppearancePicker";
 import { useApp } from "./Providers";
-
-const QUICK = ["yamabuki", "sakura", "sora", "wakatake", "kurenai", "fuji", "kohaku", "sumi"];
 
 export function TopAppBar({ title, back = false, large = false }: { title: string; back?: boolean; large?: boolean }) {
   void large;
@@ -44,14 +42,18 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
 
   const R = 13, C = 2 * Math.PI * R;
   const toggleSound = () => { const v = !sound; setSound(v); setMotion({ sound: v }); if (v) pop(880); buzz(6); };
-  const quick = QUICK.map(id => MOODS.find(m => m.id === id)!).filter(Boolean);
+  const quick = QUICK.map(id => MOODS.find(m => m.id === id)).filter(Boolean) as typeof MOODS;
 
   return (
     <>
       <header className="topbar">
         <div className="topbar-in container">
           {back ? (
-            <Link href="/" prefetch className="tb-btn" aria-label="Kembali ke beranda" onPointerDown={attachRipple}><Icon name="arrow_back" size={20} /></Link>
+            <span className="tb-acts" style={{ flex: "none" }}>
+              <Link href="/" prefetch className="tb-btn" aria-label="Kembali ke beranda" onPointerDown={attachRipple}>
+                <Icon name="arrow_back" size={20} />
+              </Link>
+            </span>
           ) : (
             <Link href="/" prefetch className="tb-brand" aria-label="F4KUYY">
               <span className="tb-mark"><Icon name="bolt" size={18} fill /></span>
@@ -71,11 +73,11 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
             <div className="moods" role="group" aria-label="Suasana cepat">
               {quick.map(m => (
                 <button key={m.id} className={`mood-dot${seed === m.id ? " on" : ""}`} style={{ background: m.bg }}
-                  aria-label={m.name} aria-pressed={seed === m.id} title={`${m.jp} — ${m.name}`}
+                  aria-label={m.name} aria-pressed={seed === m.id} title={`${m.jp} · ${m.name}`}
                   onClick={() => { setTheme(m.id); buzz(8); }} />
               ))}
             </div>
-            <button className="tb-btn" aria-label="Atlas warna — 16 kombinasi" title="Atlas warna (16 kombinasi)"
+            <button className="tb-btn" aria-label="Atlas warna — 96 suasana" title="Atlas warna · 96 suasana"
               onClick={() => { setOpen(true); pop(620); }}>
               <Icon name="palette" size={19} />
             </button>

@@ -1,171 +1,267 @@
-/* Palet diambil dari kombinasi warna tradisional Jepang pada
-   "A Dictionary of Color Combinations" (Wada Sanzo, Seigensha).
-   Setiap suasana = satu kombinasi bidang penuh + aksen kontras. */
+/* ==========================================================================
+   ATLAS WARNA — 96 suasana dari warna tradisional Jepang
+   Nama & nilai warna mengikuti khasanah yang dihimpun Wada Sanzo pada
+   "A Dictionary of Color Combinations" (Seigensha, 1933–34).
+   Kombinasi aksen diturunkan secara terukur: setiap suasana memilih empat
+   aksen pada jarak hue互补/triadik, lalu dilaraskan sampai kontras teks
+   lolos AA terhadap permukaan yang paling sering dipakai.
+   ========================================================================== */
 
-export type MoodId =
-  | "yamabuki" | "nanohana" | "ukon"
-  | "sakura" | "momohana" | "kurenai"
-  | "sora" | "tsuyukusa" | "asagi" | "ruri"
-  | "wakatake" | "tokiwa"
-  | "fuji" | "kikyo"
-  | "kohaku" | "sumi";
-
-export type Family = "kuning" | "merah" | "biru" | "hijau" | "ungu" | "netral";
 export type Mode = "auto" | "light" | "dark";
 export type Vars = Record<string, string>;
+export type Family = "netral" | "merah" | "jingga" | "kuning" | "hijau" | "biru" | "ungu" | "pink";
 
-type Mood = {
-  id: MoodId; name: string; jp: string; combo: string; family: Family; dark: boolean;
-  bg: string; s1: string; s2: string; s3: string;
-  ink: string; ink2: string; ink3: string;
-  line: string; line2: string; pop: string;
-  a1: string; a2: string; a3: string; a4: string;
-  onA: string; bad: string;
-};
+type Swatch = { k: string; jp: string; ro: string; hex: string };
 
-const D = (ink: string) => ({
-  ink2: `color-mix(in srgb, ${ink} 78%, transparent)`,
-  ink3: `color-mix(in srgb, ${ink} 58%, transparent)`,
-  line: `color-mix(in srgb, ${ink} 24%, transparent)`,
-  line2: `color-mix(in srgb, ${ink} 48%, transparent)`,
-  pop: `color-mix(in srgb, ${ink} 62%, transparent)`
-});
-
-export const MOODS: Mood[] = [
-  {
-    id: "yamabuki", name: "Yamabuki × Kon", jp: "山吹 × 紺", combo: "Emas yamabuki, tinta kon, aksen ruri & kurenai",
-    family: "kuning", dark: false,
-    bg: "#FFB11B", s1: "#FFC44D", s2: "#FFD580", s3: "#FFE6B3", ink: "#0F2540",
-    ...D("#0F2540"),
-    a1: "#005CAF", a2: "#9F353A", a3: "#007B43", a4: "#66327C", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "nanohana", name: "Nanohana × Sumire", jp: "菜の花 × 菫", combo: "Kuning rapeseed, ungu sumire, merah beni",
-    family: "kuning", dark: false,
-    bg: "#FFEC47", s1: "#FFF27A", s2: "#FFF7A8", s3: "#FFFBD1", ink: "#2A2410",
-    ...D("#2A2410"),
-    a1: "#66327C", a2: "#9F353A", a3: "#005CAF", a4: "#007B43", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "ukon", name: "Ukon × Hanada", jp: "鬱金 × 縹", combo: "Kunyit ukon, indigo hanada, enji & tokiwa",
-    family: "kuning", dark: false,
-    bg: "#EFBB24", s1: "#F3CA55", s2: "#F7D986", s3: "#FAE8B7", ink: "#2A2008",
-    ...D("#2A2008"),
-    a1: "#006284", a2: "#9F353A", a3: "#007B43", a4: "#66327C", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "sakura", name: "Sakura × Enji", jp: "桜 × 臙脂", combo: "Kelopak sakura, cochineal enji, kikyō & tokiwa",
-    family: "merah", dark: false,
-    bg: "#FEDFE1", s1: "#FFEDEE", s2: "#FFF5F5", s3: "#FFFAFA", ink: "#4A1218",
-    ...D("#4A1218"),
-    a1: "#9F353A", a2: "#6A4C9C", a3: "#007B43", a4: "#8A5A00", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "momohana", name: "Momohana × Moegi", jp: "桃花 × 萌黄", combo: "Bunga persik, tunas moegi, ruri & sumire",
-    family: "merah", dark: false,
-    bg: "#F596AA", s1: "#F8AEBE", s2: "#FBC7D2", s3: "#FDDFE6", ink: "#3D0E1A",
-    ...D("#3D0E1A"),
-    a1: "#4F7A1F", a2: "#005CAF", a3: "#66327C", a4: "#A32E12", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "kurenai", name: "Kurenai × Gofun", jp: "紅 × 胡粉", combo: "Merah dalam kurenai, putih gofun, nanohana & sora",
-    family: "merah", dark: true,
-    bg: "#CB1B45", s1: "#A81539", s2: "#86102D", s3: "#640C22", ink: "#FFF6F8",
-    ...D("#FFF6F8"),
-    a1: "#FFEC47", a2: "#58B2DC", a3: "#68BE8D", a4: "#FFB11B", onA: "#2A2410", bad: "#FFD3D9"
-  },
-  {
-    id: "sora", name: "Sora × Yamabuki", jp: "空 × 山吹", combo: "Langit sora, emas yamabuki, enji & sumire",
-    family: "biru", dark: false,
-    bg: "#58B2DC", s1: "#7CC4E4", s2: "#A3D6EC", s3: "#C9E7F4", ink: "#06263A",
-    ...D("#06263A"),
-    a1: "#9F353A", a2: "#66327C", a3: "#007B43", a4: "#8A5A00", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "tsuyukusa", name: "Tsuyukusa × Kuchinashi", jp: "露草 × 梔子", combo: "Bunga tsuyukusa, gardenia, enji & kikyō",
-    family: "biru", dark: false,
-    bg: "#2EA9DF", s1: "#5CBCE5", s2: "#8BCFEC", s3: "#B9E2F3", ink: "#04222F",
-    ...D("#04222F"),
-    a1: "#A32E12", a2: "#6A4C9C", a3: "#007B43", a4: "#8A5A00", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "asagi", name: "Asagi × Sango", jp: "浅葱 × 珊瑚", combo: "Biru pucat asagi, koral sango, sumire & moegi",
-    family: "biru", dark: false,
-    bg: "#33A6B8", s1: "#5FB9C7", s2: "#8BCCD6", s3: "#B7DFE5", ink: "#05262B",
-    ...D("#05262B"),
-    a1: "#A33A28", a2: "#66327C", a3: "#4F7A1F", a4: "#8A5A00", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "ruri", name: "Ruri × Nanohana", jp: "瑠璃 × 菜の花", combo: "Lapis ruri, kuning nanohana, wakatake & momohana",
-    family: "biru", dark: true,
-    bg: "#005CAF", s1: "#004A8F", s2: "#003A70", s3: "#002A52", ink: "#F0F7FF",
-    ...D("#F0F7FF"),
-    a1: "#FFEC47", a2: "#FFB11B", a3: "#68BE8D", a4: "#F596AA", onA: "#2A2410", bad: "#FFD3D9"
-  },
-  {
-    id: "wakatake", name: "Wakatake × Beni", jp: "若竹 × 紅", combo: "Bambu muda wakatake, merah beni, ruri & sumire",
-    family: "hijau", dark: false,
-    bg: "#68BE8D", s1: "#8ACDA6", s2: "#ADDBC0", s3: "#D0E9D9", ink: "#0A2A18",
-    ...D("#0A2A18"),
-    a1: "#9F353A", a2: "#005CAF", a3: "#66327C", a4: "#8A5A00", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "tokiwa", name: "Tokiwa × Kuchinashi", jp: "常磐 × 梔子", combo: "Hijau abadi tokiwa, gardenia, nanohana & sora",
-    family: "hijau", dark: true,
-    bg: "#007B43", s1: "#006337", s2: "#004C2A", s3: "#00361E", ink: "#F0FFF6",
-    ...D("#F0FFF6"),
-    a1: "#FFEC47", a2: "#FBCA4D", a3: "#F596AA", a4: "#58B2DC", onA: "#2A2410", bad: "#FFD3D9"
-  },
-  {
-    id: "fuji", name: "Fuji × Kariyasu", jp: "藤紫 × 刈安", combo: "Wisteria fuji, jerami kariyasu, wakatake & momohana",
-    family: "ungu", dark: true,
-    bg: "#7A5AB0", s1: "#6A4C9C", s2: "#573D82", s3: "#452F68", ink: "#F8F3FF",
-    ...D("#F8F3FF"),
-    a1: "#FFEC47", a2: "#FFB11B", a3: "#68BE8D", a4: "#F596AA", onA: "#2A2410", bad: "#FFD3D9"
-  },
-  {
-    id: "kikyo", name: "Kikyō × Tamago", jp: "桔梗 × 卵", combo: "Bellflower kikyō, kuning tamago, wakatake & sango",
-    family: "ungu", dark: true,
-    bg: "#6A4C9C", s1: "#573D82", s2: "#452F68", s3: "#33224E", ink: "#F6F1FF",
-    ...D("#F6F1FF"),
-    a1: "#F9BF45", a2: "#FFEC47", a3: "#68BE8D", a4: "#F17C67", onA: "#2A2410", bad: "#FFD3D9"
-  },
-  {
-    id: "kohaku", name: "Kohaku × Shironeri", jp: "琥珀 × 白練", combo: "Amber kohaku, sutra shironeri, enji & hanada",
-    family: "netral", dark: false,
-    bg: "#DAC9A6", s1: "#E4D7BC", s2: "#EEE4D2", s3: "#F7F0E3", ink: "#3A2C18",
-    ...D("#3A2C18"),
-    a1: "#8A5A00", a2: "#9F353A", a3: "#006284", a4: "#4F7A1F", onA: "#FFFFFF", bad: "#8F1020"
-  },
-  {
-    id: "sumi", name: "Sumi × Yamabuki", jp: "墨 × 山吹", combo: "Tinta sumi, emas yamabuki, beni & sora",
-    family: "netral", dark: true,
-    bg: "#1C1C1C", s1: "#2A2A2A", s2: "#383838", s3: "#464646", ink: "#F7F5EC",
-    ...D("#F7F5EC"),
-    a1: "#FFB11B", a2: "#CB4042", a3: "#58B2DC", a4: "#68BE8D", onA: "#2A2410", bad: "#FFD3D9"
-  }
+const S: Swatch[] = [
+  { k: "shironeri", jp: "白練", ro: "Shironeri", hex: "#FCFAF2" },
+  { k: "gofun", jp: "胡粉", ro: "Gofun", hex: "#FFFFFB" },
+  { k: "kinari", jp: "生成", ro: "Kinari", hex: "#F7F5EC" },
+  { k: "torinoko", jp: "鳥の子", ro: "Torinoko", hex: "#DAC9A6" },
+  { k: "sakura", jp: "桜", ro: "Sakura", hex: "#FEDFE1" },
+  { k: "toki", jp: "鴇", ro: "Toki", hex: "#EEA9A9" },
+  { k: "nadeshiko", jp: "撫子", ro: "Nadeshiko", hex: "#DC9FB4" },
+  { k: "sekichiku", jp: "石竹", ro: "Sekichiku", hex: "#E5ABBE" },
+  { k: "momohana", jp: "桃花", ro: "Momohana", hex: "#F596AA" },
+  { k: "momo", jp: "桃", ro: "Momo", hex: "#F47983" },
+  { k: "kobai", jp: "紅梅", ro: "Kōbai", hex: "#E16B8C" },
+  { k: "tsutsuji", jp: "躑躅", ro: "Tsutsuji", hex: "#E95295" },
+  { k: "botan", jp: "牡丹", ro: "Botan", hex: "#C1328E" },
+  { k: "ichigo", jp: "苺", ro: "Ichigo", hex: "#B5495B" },
+  { k: "beni", jp: "紅", ro: "Beni", hex: "#CB4042" },
+  { k: "kurenai", jp: "紅深", ro: "Kurenai", hex: "#CB1B45" },
+  { k: "kokia", jp: "深緋", ro: "Kokia", hex: "#C91F37" },
+  { k: "enji", jp: "臙脂", ro: "Enji", hex: "#9F353A" },
+  { k: "ebicha", jp: "葡萄茶", ro: "Ebicha", hex: "#6C2C2F" },
+  { k: "aka", jp: "赤", ro: "Aka", hex: "#C3272B" },
+  { k: "benihi", jp: "紅緋", ro: "Benihi", hex: "#E83929" },
+  { k: "shu", jp: "朱", ro: "Shu", hex: "#E9546B" },
+  { k: "sango", jp: "珊瑚", ro: "Sango", hex: "#F17C67" },
+  { k: "araishu", jp: "洗朱", ro: "Araishu", hex: "#FB966E" },
+  { k: "shishi", jp: "宍", ro: "Shishi", hex: "#F0A986" },
+  { k: "terakaki", jp: "照柿", ro: "Terakaki", hex: "#C04D22" },
+  { k: "benikaba", jp: "紅樺", ro: "Benikaba", hex: "#B4533C" },
+  { k: "akakuchiba", jp: "赤朽葉", ro: "Akakuchiba", hex: "#DB8449" },
+  { k: "kuchiba", jp: "朽葉", ro: "Kuchiba", hex: "#E2943B" },
+  { k: "kohaku", jp: "琥珀", ro: "Kohaku", hex: "#CA7A2C" },
+  { k: "kitsune", jp: "狐", ro: "Kitsune", hex: "#985F2A" },
+  { k: "cha", jp: "茶", ro: "Cha", hex: "#965042" },
+  { k: "kogecha", jp: "焦茶", ro: "Kogecha", hex: "#563F2E" },
+  { k: "tobi", jp: "鳶色", ro: "Tobi", hex: "#724832" },
+  { k: "kuwa", jp: "桑", ro: "Kuwa", hex: "#644D31" },
+  { k: "kurumi", jp: "胡桃", ro: "Kurumi", hex: "#947A6D" },
+  { k: "sabi", jp: "錆", ro: "Sabi", hex: "#6C5B4C" },
+  { k: "tsuchi", jp: "土", ro: "Tsuchi", hex: "#B17370" },
+  { k: "umenezumi", jp: "梅鼠", ro: "Umenezumi", hex: "#9E7A7A" },
+  { k: "yamabuki", jp: "山吹", ro: "Yamabuki", hex: "#FFB11B" },
+  { k: "ukon", jp: "鬱金", ro: "Ukon", hex: "#EFBB24" },
+  { k: "tamago", jp: "卵", ro: "Tamago", hex: "#F9BF45" },
+  { k: "kuchinashi", jp: "梔子", ro: "Kuchinashi", hex: "#FBCA4D" },
+  { k: "nanohana", jp: "菜の花", ro: "Nanohana", hex: "#FFEC47" },
+  { k: "kariyasu", jp: "刈安", ro: "Kariyasu", hex: "#E9CD4C" },
+  { k: "ominaeshi", jp: "女郎花", ro: "Ominaeshi", hex: "#DDD23B" },
+  { k: "hiwa", jp: "鶸", ro: "Hiwa", hex: "#BEC23F" },
+  { k: "moegi", jp: "萌黄", ro: "Moegi", hex: "#7BA23F" },
+  { k: "aoni", jp: "青丹", ro: "Aoni", hex: "#838A2D" },
+  { k: "koke", jp: "苔", ro: "Koke", hex: "#6B7B3A" },
+  { k: "rikyucha", jp: "利休茶", ro: "Rikyūcha", hex: "#897D55" },
+  { k: "wakatake", jp: "若竹", ro: "Wakatake", hex: "#68BE8D" },
+  { k: "hisui", jp: "翡翠", ro: "Hisui", hex: "#38B48B" },
+  { k: "midori", jp: "緑", ro: "Midori", hex: "#227D51" },
+  { k: "tokiwa", jp: "常磐", ro: "Tokiwa", hex: "#007B43" },
+  { k: "rokusho", jp: "緑青", ro: "Rokushō", hex: "#40836D" },
+  { k: "chitosemidori", jp: "千歳緑", ro: "Chitosemidori", hex: "#36563C" },
+  { k: "tetsu", jp: "鉄", ro: "Tetsu", hex: "#005243" },
+  { k: "byakuroku", jp: "白緑", ro: "Byakuroku", hex: "#A8D8B9" },
+  { k: "usuao", jp: "薄青", ro: "Usuao", hex: "#91B493" },
+  { k: "fukagawa", jp: "深川", ro: "Fukagawa", hex: "#97A791" },
+  { k: "rikyunezu", jp: "利休鼠", ro: "Rikyūnezu", hex: "#707C74" },
+  { k: "asagi", jp: "浅葱", ro: "Asagi", hex: "#33A6B8" },
+  { k: "hanaasagi", jp: "花浅葱", ro: "Hanaasagi", hex: "#1E88A8" },
+  { k: "shinbashi", jp: "新橋", ro: "Shinbashi", hex: "#0089A7" },
+  { k: "nando", jp: "納戸", ro: "Nando", hex: "#0086AD" },
+  { k: "sabiasagi", jp: "錆浅葱", ro: "Sabiasagi", hex: "#6699A1" },
+  { k: "byakugun", jp: "白群", ro: "Byakugun", hex: "#78C2C4" },
+  { k: "kamenozoki", jp: "瓶覗", ro: "Kamenozoki", hex: "#A5DEE4" },
+  { k: "mizu", jp: "水", ro: "Mizu", hex: "#81C7D4" },
+  { k: "chigusa", jp: "千草", ro: "Chigusa", hex: "#3A8FB7" },
+  { k: "sora", jp: "空", ro: "Sora", hex: "#58B2DC" },
+  { k: "tsuyukusa", jp: "露草", ro: "Tsuyukusa", hex: "#2EA9DF" },
+  { k: "wasurenagusa", jp: "勿忘草", ro: "Wasurenagusa", hex: "#7DB9DE" },
+  { k: "sei", jp: "青", ro: "Sei", hex: "#0095D9" },
+  { k: "hanada", jp: "縹", ro: "Hanada", hex: "#006284" },
+  { k: "ai", jp: "藍", ro: "Ai", hex: "#165E83" },
+  { k: "ruri", jp: "瑠璃", ro: "Ruri", hex: "#005CAF" },
+  { k: "rurikon", jp: "瑠璃紺", ro: "Rurikon", hex: "#1B2A5E" },
+  { k: "kon", jp: "紺", ro: "Kon", hex: "#0F2540" },
+  { k: "kachi", jp: "褐", ro: "Kachi", hex: "#08192D" },
+  { k: "fuji", jp: "藤", ro: "Fuji", hex: "#8B81C3" },
+  { k: "fujimurasaki", jp: "藤紫", ro: "Fujimurasaki", hex: "#8A6BBE" },
+  { k: "fujinando", jp: "藤納戸", ro: "Fujinandō", hex: "#6A6DA9" },
+  { k: "shion", jp: "紫苑", ro: "Shion", hex: "#867BA9" },
+  { k: "sumire", jp: "菫", ro: "Sumire", hex: "#66327C" },
+  { k: "kikyo", jp: "桔梗", ro: "Kikyō", hex: "#6A4C9C" },
+  { k: "ayame", jp: "菖蒲", ro: "Ayame", hex: "#6F3381" },
+  { k: "kakitsubata", jp: "杜若", ro: "Kakitsubata", hex: "#622954" },
+  { k: "murasaki", jp: "紫", ro: "Murasaki", hex: "#592C63" },
+  { k: "kodaimurasaki", jp: "古代紫", ro: "Kodaimurasaki", hex: "#895B8A" },
+  { k: "nibi", jp: "鈍色", ro: "Nibi", hex: "#656765" },
+  { k: "hai", jp: "灰", ro: "Hai", hex: "#828282" },
+  { k: "keshizumi", jp: "消炭", ro: "Keshizumi", hex: "#434343" },
+  { k: "sumi", jp: "墨", ro: "Sumi", hex: "#1C1C1C" },
+  { k: "kurotobi", jp: "黒鳶", ro: "Kurotobi", hex: "#3B2F2F" }
 ];
 
-export const FAMILIES: Array<{ id: Family | "semua"; label: string }> = [
+const BY = new Map(S.map(s => [s.k, s]));
+
+/* ---------- util warna ---------- */
+const rgb = (h: string): [number, number, number] => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const toHex = (r: number, g: number, b: number) =>
+  "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (a: string, b: string, t: number) => {
+  const A = rgb(a), B = rgb(b);
+  return toHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+};
+const lin = (c: number) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+const lum = (h: string) => { const [r, g, b] = rgb(h); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
+const ratio = (a: string, b: string) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+function toHsl(h: string): [number, number, number] {
+  const [r0, g0, b0] = rgb(h).map(v => v / 255) as [number, number, number];
+  const mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let hh = 0;
+  if (mx === r0) hh = ((g0 - b0) / d + (g0 < b0 ? 6 : 0));
+  else if (mx === g0) hh = (b0 - r0) / d + 2;
+  else hh = (r0 - g0) / d + 4;
+  return [hh * 60, s, l];
+}
+function fromHsl(h: number, s: number, l: number): string {
+  h = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+  return toHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+const hueOf = (h: string) => toHsl(h)[0];
+const hueGap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+function tune(color: string, against: string, target: number, dir: -1 | 1): string {
+  let c = color;
+  for (let i = 0; i < 30 && ratio(c, against) < target; i++) c = mix(c, dir < 0 ? "#000000" : "#FFFFFF", 0.075);
+  return c;
+}
+
+/* ---------- kolam aksen ---------- */
+const DEEP = ["enji", "ebicha", "kokia", "benikaba", "terakaki", "kitsune", "kogecha", "tobi", "kuwa",
+  "aoni", "koke", "rikyucha", "chitosemidori", "tetsu", "rokusho", "hanada", "ai", "ruri", "rurikon",
+  "kon", "sumire", "kikyo", "ayame", "kakitsubata", "murasaki", "botan", "ichigo", "cha"];
+const BRIGHT = ["nanohana", "kariyasu", "ominaeshi", "tamago", "kuchinashi", "yamabuki", "hiwa",
+  "sakura", "sekichiku", "momohana", "momo", "sango", "araishu", "shishi", "byakuroku", "wakatake",
+  "hisui", "mizu", "kamenozoki", "byakugun", "sora", "wasurenagusa", "fuji", "shion", "nadeshiko", "toki"];
+
+export type Mood = {
+  id: string; name: string; jp: string; combo: string; family: Family; dark: boolean; hue: number;
+  bg: string; s1: string; s2: string; s3: string;
+  ink: string; ink2: string; ink3: string; line: string; line2: string; pop: string;
+  a1: string; a2: string; a3: string; a4: string; onA: string; bad: string;
+};
+
+function familyOf(hex: string): Family {
+  const [h, s] = toHsl(hex);
+  if (s < 0.13) return "netral";
+  if (h < 16 || h >= 345) return "merah";
+  if (h < 42) return "jingga";
+  if (h < 68) return "kuning";
+  if (h < 165) return "hijau";
+  if (h < 255) return "biru";
+  if (h < 300) return "ungu";
+  return "pink";
+}
+
+function build(sw: Swatch): Mood {
+  const bg = sw.hex;
+  const [H, Sv] = toHsl(bg);
+  const dark = lum(bg) < 0.36;
+
+  let ink = dark
+    ? fromHsl(H, Math.min(0.2, Sv * 0.35), 0.965)
+    : fromHsl(H, Math.min(0.45, Math.max(0.2, Sv * 0.6)), 0.085);
+  ink = tune(ink, bg, 7.5, dark ? 1 : -1);
+
+  const to = dark ? "#000000" : "#FFFFFF";
+  const s1 = mix(bg, to, 0.16), s2 = mix(bg, to, 0.32), s3 = mix(bg, to, 0.48);
+
+  const pool = (dark ? BRIGHT : DEEP).map(k => BY.get(k)!).filter(Boolean);
+  const used = new Set<string>();
+  const picks: Swatch[] = [];
+  for (const off of [180, 118, 242, 62]) {
+    const want = (H + off) % 360;
+    let best: Swatch | null = null, bestD = Infinity;
+    for (const p of pool) {
+      if (used.has(p.k)) continue;
+      const d = hueGap(hueOf(p.hex), want);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    if (best) { used.add(best.k); picks.push(best); }
+  }
+  while (picks.length < 4) {
+    const p = pool.find(x => !used.has(x.k))!;
+    used.add(p.k); picks.push(p);
+  }
+
+  const dir: -1 | 1 = dark ? 1 : -1;
+  const acc = picks.map(p => tune(p.hex, s1, 4.6, dir));
+  const darkInk = fromHsl(H, 0.3, 0.07);
+  const onA = ratio("#FFFFFF", acc[0]) >= ratio(darkInk, acc[0]) ? "#FFFFFF" : darkInk;
+  const bad = tune("#C3272B", s1, 4.6, dir);
+
+  const a = picks[0], b = picks[1];
+  return {
+    id: sw.k,
+    name: `${sw.ro} × ${a.ro}`,
+    jp: `${sw.jp} × ${a.jp}`,
+    combo: `${sw.ro} penuh, aksen ${a.ro}, ${b.ro}, ${picks[2].ro} & ${picks[3].ro}`,
+    family: familyOf(bg), dark, hue: Math.round(H),
+    bg, s1, s2, s3, ink,
+    ink2: mix(ink, bg, 0.24), ink3: mix(ink, bg, 0.44),
+    line: mix(ink, bg, 0.76), line2: mix(ink, bg, 0.52), pop: mix(ink, bg, 0.38),
+    a1: acc[0], a2: acc[1], a3: acc[2], a4: acc[3], onA, bad
+  };
+}
+
+export const MOODS: Mood[] = S.map(build);
+const MOOD_BY = new Map(MOODS.map(m => [m.id, m]));
+
+export const FAMILIES: Array<{ id: Family | "semua" | "favorit"; label: string }> = [
   { id: "semua", label: "Semua" },
-  { id: "kuning", label: "Kuning & Emas" },
-  { id: "merah", label: "Merah & Pink" },
-  { id: "biru", label: "Biru & Cyan" },
+  { id: "favorit", label: "Favorit" },
+  { id: "merah", label: "Merah" },
+  { id: "pink", label: "Pink" },
+  { id: "jingga", label: "Jingga" },
+  { id: "kuning", label: "Kuning" },
   { id: "hijau", label: "Hijau" },
+  { id: "biru", label: "Biru" },
   { id: "ungu", label: "Ungu" },
   { id: "netral", label: "Netral" }
 ];
 
 export const SEEDS: string[] = MOODS.map(m => m.id);
+export const QUICK = ["yamabuki", "sakura", "sora", "wakatake", "kurenai", "fuji", "torinoko", "sumi"];
 
-export function isSeed(s?: string | null): s is string { return !!s && SEEDS.includes(s.toLowerCase()); }
+export function isSeed(s?: string | null): s is string { return !!s && MOOD_BY.has(s.toLowerCase()); }
 export function randomSeed(exclude?: string): string {
   const pool = SEEDS.filter(s => s !== exclude);
   return pool[Math.floor(Math.random() * pool.length)];
 }
-export function moodOf(id?: string | null): Mood {
-  return MOODS.find(m => m.id === (id ?? "").toLowerCase()) ?? MOODS[0];
-}
+export function moodOf(id?: string | null): Mood { return MOOD_BY.get((id ?? "").toLowerCase()) ?? MOODS[39]; }
 
 export function schemeVars(id?: string | null): { light: Vars; dark: Vars } {
   const m = moodOf(id);
@@ -176,12 +272,11 @@ export function schemeVars(id?: string | null): { light: Vars; dark: Vars } {
     "secondary-container": m.s2, "on-secondary-container": m.ink,
     "tertiary": m.a3, "on-tertiary": m.onA,
     "tertiary-container": m.s2, "on-tertiary-container": m.ink,
-    "error": m.bad, "on-error": m.dark ? "#2A0A10" : "#FFFFFF",
-    "error-container": m.bad, "on-error-container": m.dark ? "#2A0A10" : "#FFFFFF",
+    "error": m.bad, "on-error": m.onA,
+    "error-container": m.bad, "on-error-container": m.onA,
     "surface": m.bg, "on-surface": m.ink, "on-surface-variant": m.ink2,
     "surface-container-lowest": m.s3, "surface-container-low": m.s1,
-    "surface-container": m.s2, "surface-container-high": m.s3,
-    "surface-container-highest": m.s3,
+    "surface-container": m.s2, "surface-container-high": m.s3, "surface-container-highest": m.s3,
     "surface-dim": m.bg, "surface-bright": m.s3,
     "outline": m.line2, "outline-variant": m.line,
     "inverse-surface": m.ink, "inverse-on-surface": m.bg,
@@ -201,8 +296,7 @@ export function varsToCss(v: Vars, important = false): string {
 }
 export function themeCss(id?: string | null): string {
   const m = moodOf(id);
-  const { light } = schemeVars(m.id);
-  return `:root{${varsToCss(light)};color-scheme:${m.dark ? "dark" : "light"}}`;
+  return `:root{${varsToCss(schemeVars(m.id).light)};color-scheme:${m.dark ? "dark" : "light"}}`;
 }
 export function updateThemeMetas(id: string, _mode?: Mode): void {
   if (typeof document === "undefined") return;
@@ -215,8 +309,7 @@ export function applyThemeDom(id: string, _mode?: Mode): void {
   if (!el) { el = document.createElement("style"); el.id = "px-theme"; document.head.appendChild(el); }
   el.textContent = themeCss(id);
   const root = document.documentElement;
-  const { light } = schemeVars(id);
-  Object.entries(light).forEach(([k, v]) => root.style.setProperty(`--md-${k}`, v));
+  Object.entries(schemeVars(id).light).forEach(([k, v]) => root.style.setProperty(`--md-${k}`, v));
   const m = moodOf(id);
   root.dataset.mood = m.id;
   root.dataset.tone = m.dark ? "dark" : "light";
