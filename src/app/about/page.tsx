@@ -4,6 +4,7 @@ import { listCards } from "@/lib/db";
 import { defaultOgImage, SITE_DESC } from "@/lib/seo";
 import { TopAppBar } from "@/components/TopAppBar";
 import { Icon } from "@/components/ui";
+import { AdminGuide } from "@/components/AdminGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +36,12 @@ export default async function AboutPage() {
           <div className="stat-box"><b>{latest ? new Date(latest.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "—"}</b><span><Icon name="schedule" size={13} />Terbaru</span></div>
         </div>
 
+        <AdminGuide />
+
         <div className="sec-head"><h2>Yang bisa kamu lakukan</h2></div>
         <div className="article-body" style={{ marginTop: 0 }}>
           <ul>
-            <li><b>Ganti suasana.</b> Enam palet warna berbeda — dari Candy Riot sampai Blueprint. Ketuk titik warna di bar atas atau tab Warna.</li>
+            <li><b>Ganti suasana.</b> Enam kanvas warna penuh — Lemon Riot, Bubblegum, Tangerine, Acid Lime, Cyan Splash, dan Lilac Fizz. Ketuk titik warna di bar atas atau tab Warna.</li>
             <li><b>Cari dan saring.</b> Kolom pencarian memeriksa judul, cuplikan, dan label. Tekan <code>/</code> untuk langsung fokus, atau <code>Ctrl+K</code> untuk palet perintah.</li>
             <li><b>Sukai dan komentari.</b> Satu orang satu suka per tulisan. Komentar cukup pakai nama, tanpa daftar akun.</li>
             <li><b>Bagikan.</b> Setiap tulisan punya tautan sendiri lengkap dengan gambar pratinjau.</li>

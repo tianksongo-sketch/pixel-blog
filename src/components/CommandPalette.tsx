@@ -12,7 +12,7 @@ type Item = { id: string; title: string; excerpt: string; labels: string[]; read
 type Row = { key: string; group: string; icon: string; title: string; sub: string; run: () => void };
 
 export function CommandPalette() {
-  const { seed, setTheme, snack } = useApp();
+  const { seed, setTheme, adminUi, unlockAdminUi, lockAdminUi, snack } = useApp();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Item[]>([]);
@@ -52,17 +52,20 @@ export function CommandPalette() {
     const n = q.trim().toLowerCase();
     const acts: Row[] = [
       { key: "h", group: "Aksi", icon: "home", title: "Beranda", sub: "Semua tulisan", run: () => go("/") },
-      { key: "a", group: "Aksi", icon: "info", title: "Tentang", sub: "Tentang blog ini", run: () => go("/about") },
+      { key: "a", group: "Aksi", icon: "info", title: "Tentang & panduan admin", sub: "Cara masuk mode admin", run: () => go("/about") },
       { key: "s", group: "Aksi", icon: "edit_note", title: "Panel admin", sub: "Tulis & kelola", run: () => go("/admin") },
+      adminUi
+        ? { key: "lo", group: "Aksi", icon: "logout", title: "Keluar mode admin", sub: "Kunci pintasan admin", run: () => { lockAdminUi(); close(); } }
+        : { key: "lu", group: "Aksi", icon: "lock_open", title: "Aktifkan mode admin", sub: "Buka pintasan admin", run: () => { unlockAdminUi(); close(); } },
       { key: "r", group: "Aksi", icon: "casino", title: "Acak suasana", sub: "Warna baru seketika", run: () => { setTheme(randomSeed(seed)); close(); } },
-      ...MOODS.map(m => ({ key: `m-${m.id}`, group: "Suasana", icon: "palette", title: m.name, sub: "Ganti suasana warna", run: () => { setTheme(m.id); close(); } })),
+      ...MOODS.map(m => ({ key: `m-${m.id}`, group: "Suasana", icon: "palette", title: m.name, sub: m.tag, run: () => { setTheme(m.id); close(); } })),
       { key: "rss", group: "Aksi", icon: "rss_feed", title: "Langganan RSS", sub: "/feed.xml", run: () => { open("/feed.xml", "_blank", "noopener"); close(); } },
       { key: "cp", group: "Aksi", icon: "link", title: "Salin tautan beranda", sub: typeof window !== "undefined" ? location.origin : "", run: () => { void navigator.clipboard?.writeText(location.origin).then(() => snack("Tautan disalin")).catch(() => snack("Gagal menyalin")); close(); } }
     ];
     const posts: Row[] = items.filter(i => !n || (i.title + i.excerpt + i.labels.join(" ")).toLowerCase().includes(n)).slice(0, 8)
       .map(i => ({ key: `p-${i.id}`, group: "Tulisan", icon: "article", title: i.title, sub: `${i.readMin} mnt baca`, run: () => go(`/post/${i.id}`) }));
     return [...posts, ...acts.filter(a => !n || (a.title + a.sub).toLowerCase().includes(n))];
-  }, [q, items, seed, close, go, setTheme, snack]);
+  }, [q, items, seed, adminUi, close, go, setTheme, snack, unlockAdminUi, lockAdminUi]);
 
   useEffect(() => { setCur(0); }, [q]);
   useEffect(() => {

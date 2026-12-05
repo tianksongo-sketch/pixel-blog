@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export async function generateViewport(): Promise<Viewport> {
   const c = await cookies();
   const raw = c.get("px_theme")?.value;
-  const m = moodOf(isSeed(raw) ? raw : "riot");
-  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: m.bg, colorScheme: m.light ? "light" : "dark" };
+  const m = moodOf(isSeed(raw) ? raw : "lemon");
+  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: m.bg, colorScheme: "light" };
 }
 
 const ICONS = `(function(){var d=document;function on(){d.documentElement.classList.add('icons-on')}
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "F4KUYY", url: base, inLanguage: "id-ID", potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${base}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } };
 
   return (
-    <html lang="id" data-mood={m.id} data-tone={m.light ? "light" : "dark"} data-motion="full" style={style}>
+    <html lang="id" data-mood={m.id} data-motion="full" style={style}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

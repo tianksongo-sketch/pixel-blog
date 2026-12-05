@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { applyThemeDom, updateThemeMetas, type Mode } from "@/lib/theme";
-import { loadMotion, pop } from "@/lib/motion";
+import { loadMotion, pop, chime, buzz } from "@/lib/motion";
 import { reducedMotion } from "@/lib/utils";
 import { Btn, Dialog, Icon, Sheet } from "./ui";
 
@@ -18,6 +18,7 @@ export type AppState = {
   requireConsent: (run: () => void) => void;
   saveName: (n: string) => Promise<"ok" | "consent" | "error">;
   registerAdminTap: (t: AdminTapTarget) => void;
+  unlockAdminUi: () => void;
   lockAdminUi: () => void;
 };
 const Ctx = createContext<AppState | null>(null);
@@ -26,6 +27,8 @@ type Initial = { seed: string; mode: Mode; consent: string | null; name: string 
 async function pj(url: string, body: unknown) { return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
 const ERR = /gagal|tidak bisa|menolak|error|salah|terlalu/i;
 const AK = "px:adminui";
+const TAPS_NEEDED = 3;
+const TAP_WINDOW = 1600;
 
 export function Providers({ initial, children }: { initial: Initial; children: ReactNode }) {
   const router = useRouter();
@@ -40,15 +43,18 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   const pending = useRef<(() => void) | null>(null);
   const seedRef = useRef(seed); seedRef.current = seed;
   const adminRef = useRef(adminUi); adminRef.current = adminUi;
+  const taps = useRef<number[]>([]);
 
   const snack = useCallback((m: string) => setMsg({ m, id: Date.now() }), []);
   useEffect(() => { loadMotion(); }, []);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3200); return () => clearTimeout(t); }, [msg]);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3400); return () => clearTimeout(t); }, [msg]);
   useEffect(() => { try { if (localStorage.getItem(AK) === "1") setAdminUi(true); } catch {} }, []);
   useEffect(() => { if (initial.consent !== null) return; const t = setTimeout(() => setCSheet(true), 1100); return () => clearTimeout(t); }, []);
   useEffect(() => { const on = () => updateThemeMetas(seedRef.current); addEventListener("resize", on, { passive: true }); return () => removeEventListener("resize", on); }, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); router.push("/admin"); } };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); router.push("/admin"); }
+    };
     addEventListener("keydown", onKey); return () => removeEventListener("keydown", onKey);
   }, [router]);
 
@@ -77,13 +83,38 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     } else apply();
     pop(760);
   }, []);
-  const registerAdminTap = useCallback((_t: AdminTapTarget) => {}, []);
-  const lockAdminUi = useCallback(() => { setAdminUi(false); try { localStorage.removeItem(AK); } catch {} snack("Mode admin dikunci"); }, [snack]);
+
+  const unlockAdminUi = useCallback(() => {
+    if (adminRef.current) { snack("Mode admin sudah aktif"); return; }
+    setAdminUi(true); taps.current = [];
+    try { localStorage.setItem(AK, "1"); } catch {}
+    chime(); buzz([12, 40, 18]);
+    snack("Mode admin aktif — ketuk pensil untuk masuk Studio");
+  }, [snack]);
+
+  /* Tiga ketukan cepat pada logo = masuk mode admin. */
+  const registerAdminTap = useCallback((t: AdminTapTarget) => {
+    if (t !== "brand") return;
+    const now = Date.now();
+    taps.current = [...taps.current.filter(x => now - x <= TAP_WINDOW), now];
+    if (taps.current.length >= TAPS_NEEDED) { unlockAdminUi(); return; }
+    if (adminRef.current) return;
+    const left = TAPS_NEEDED - taps.current.length;
+    pop(520 + taps.current.length * 120); buzz(6);
+    snack(`${left} ketukan lagi pada logo…`);
+  }, [snack, unlockAdminUi]);
+
+  const lockAdminUi = useCallback(() => {
+    setAdminUi(false); taps.current = [];
+    try { localStorage.removeItem(AK); } catch {}
+    pop(360); buzz(10);
+    snack("Mode admin dikunci");
+  }, [snack]);
 
   const state = useMemo<AppState>(() => ({
     seed, mode: "auto", consent, name, hasVid, adminUi, setTheme, setMode, snack,
-    allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, lockAdminUi
-  }), [seed, consent, name, hasVid, adminUi, setTheme, setMode, snack, allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, lockAdminUi]);
+    allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, unlockAdminUi, lockAdminUi
+  }), [seed, consent, name, hasVid, adminUi, setTheme, setMode, snack, allowConsent, denyConsent, requireConsent, saveName, registerAdminTap, unlockAdminUi, lockAdminUi]);
 
   const bad = !!msg && ERR.test(msg.m);
   return (
@@ -93,7 +124,7 @@ export function Providers({ initial, children }: { initial: Initial; children: R
         <AnimatePresence>
           {msg && (
             <motion.div key={msg.id} className="snackbar" role={bad ? "alert" : "status"}
-              style={bad ? { boxShadow: "5px 5px 0 #FF4D5E" } : undefined}
+              style={bad ? { boxShadow: "5px 5px 0 var(--md-bad)" } : undefined}
               initial={{ opacity: 0, y: 26, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: .96 }} transition={{ type: "spring", stiffness: 520, damping: 30 }}>
               <Icon name={bad ? "error" : "check_circle"} size={19} />{msg.m}

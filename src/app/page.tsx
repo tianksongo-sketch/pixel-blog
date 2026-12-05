@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           <h1>Baca yang<br /><em>bikin penasaran.</em></h1>
           <p className="hero-sub">
             Tugas, wawancara, dan hal kecil yang ternyata punya cerita. Ditulis santai, dibaca cepat,
-            warnanya bisa kamu ganti sesuka hati.
+            dan seluruh layarnya bisa kamu ganti warna sesuka hati.
           </p>
           <div className="hero-stats">
             <span className="stat-pill"><Icon name="article" size={14} /><b>{posts.length}</b> tulisan</span>
