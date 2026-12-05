@@ -1,5 +1,6 @@
 "use client";
 import { motion, AnimatePresence, useDragControls } from "motion/react";
+import { Icon } from "./Icon";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, type ReactNode, type PointerEvent as RPE, type ButtonHTMLAttributes } from "react";
 import { reducedMotion } from "@/lib/utils";
@@ -27,9 +28,7 @@ function useOverlayHistory(open: boolean, onClose: () => void) {
   }, [open]);
 }
 
-export function Icon({ name, fill = false, size = 24, className = "" }: { name: string; fill?: boolean; size?: number; className?: string; weight?: number }) {
-  return <span aria-hidden="true" className={`ms${fill ? " ms-fill" : ""} ${className}`} style={{ fontSize: size }}>{name}</span>;
-}
+export { Icon };
 
 export function attachRipple(ev: RPE<HTMLElement>) {
   if (reducedMotion()) return;

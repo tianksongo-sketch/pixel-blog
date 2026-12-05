@@ -1,0 +1,139 @@
+/* ============================================================
+   OVERRIDE AKHIR — memaksa kanvas suasana menang atas
+   style lama yang disuntikkan komponen legacy (AdminApp).
+   Dimuat setelah globals.css.
+   ============================================================ */
+html,body{background:var(--md-bg)!important;color:var(--md-ink)!important}
+body::before{opacity:.4!important}
+body::after{opacity:.22!important;mix-blend-mode:multiply!important}
+
+/* wrapper halaman lama jangan punya kanvas sendiri */
+.admin-shell,.admin-wrap,.admin-root,.admin-page,.admin-bg,.admin-main,
+.dashboard,.dash,.studio,.studio-shell,.studio-wrap,.page-admin{
+  background:transparent!important;color:var(--md-ink)!important;
+}
+
+/* semua permukaan admin memakai tint suasana, bukan gelap */
+.card,.admin-item,.alp-row,.stat-box,.alp-meter,.widget,.storage-chip,
+.cover-row,.editor-card,.rt-meta,.editor-toolbar,.alp-preview,.alp-search,
+.alp-sel,.search-pill,.sort-toggle,.seg,.cm-input,.cm-bubble,.input,
+.photo-pick,.post-nav-card,.share-pill,.chip,.label-chip,.mood-card,
+.pal,.dialog,.sheet,.snackbar,.navbar,.topbar,.guide,.steps kbd{
+  color:var(--md-ink)!important;
+  border-color:var(--md-ink)!important;
+}
+.card,.admin-item,.alp-row,.stat-box,.alp-meter,.widget,.storage-chip,
+.cover-row,.editor-card,.rt-meta,.alp-preview,.alp-search,.alp-sel,
+.search-pill,.sort-toggle,.seg,.cm-input,.cm-bubble,.input,.photo-pick,
+.post-nav-card,.share-pill,.chip,.label-chip,.pal,.dialog,.sheet,.guide,.steps kbd{
+  background:var(--md-s3)!important;
+}
+.editor-card,.rt-editor,.input,.alp-preview{background:var(--md-s2)!important}
+.rt-meta,.editor-toolbar{background:var(--md-s3)!important}
+
+/* teks: kecil selalu ink, aksen hanya untuk fill & ikon */
+.admin-title,.alp-row-title,.stat-box b,.alp-meter b,.card-title,.cm-name,
+.article-author,.post-nav-title,.pal-title,.alp-preview-title,.dialog-title,
+.sheet-title,.sec-head h2,.admin-top h2,.alp-head h2,.guide-h b,.tb-name,.tb-title,
+.hero h1,.article-title,.nf h1,.mood-card b,.set-copy strong,.publish-copy strong,
+.cover-row-info strong,.stat-pill b,.alp-toprow span{color:var(--md-ink)!important}
+.admin-sub,.alp-row-sub,.stat-box span,.alp-meter span,.card-meta,.card-excerpt,
+.cm-text,.cm-time,.cm-count,.field-label,.field-count,.article-meta,.crumbs,
+.pal-sub,.pal-group,.pal-foot,.alp-preview-host,.alp-preview-desc,.alp-toprow b,
+.storage-chip,.cover-row-info,.publish-copy span,.set-copy span,.hero-sub,
+.notif-b p,.notif-t,.footer,.post-nav-dir,.share-row-label,.ticker-item,.empty,.nf p{
+  color:var(--md-ink2)!important;
+}
+.stat-box .ms,.stat-pill .ms,.post-nav-dir .ms,.dialog-icon,.heart.on,
+.article-body li::marker,.ticker-item i{color:var(--md-d1)!important}
+.stat-box b,.alp-meter b{color:var(--md-ink)!important}
+
+/* fill aksen tetap berwarna */
+.b-filled,.cm-send,.share-ic,.notif-ic,.thumb-fallback,.alp-toprow em,
+.sec-head .count,.badge-pub,.hero-kicker,.b-tonal,.banner,.label-chip.active,
+.label-chip.solid,.seg .on,.pal-row.on,.navbar .on .nav-ind,.tool-btn.on,
+.tool-btn.soft-on,.alp-check.on,.alp-view.on,.tb-btn.on,.tb-btn.tb-admin,
+.switch.on,.steps li::before,.nf-badge{color:var(--md-on-a)!important}
+.b-filled,.cm-send,.share-ic,.notif-ic,.thumb-fallback,.alp-toprow em,
+.hero-kicker,.badge-pub,.nf-badge{background:var(--md-d1)!important}
+.b-tonal,.banner,.label-chip.active,.label-chip.solid,.hero-kicker{background:var(--md-d2)!important}
+.sec-head .count{background:var(--md-d3)!important}
+.banner,.switch.on{background:var(--md-d4)!important}
+.seg .on,.pal-row.on,.navbar .on .nav-ind,.tool-btn.on,.tool-btn.soft-on,
+.alp-view.on,.steps li::before,.tb-btn.tb-exit,.snackbar,.undo-bar,.alp-undo,.alp-bulk{
+  background:var(--md-ink)!important;color:var(--md-bg)!important;
+}
+.snackbar{box-shadow:5px 5px 0 var(--md-d1)!important}
+.undo-bar .btn,.alp-undo .btn,.alp-bulk .btn{color:var(--md-bg)!important;border-color:var(--md-bg)!important}
+.tb-btn.tb-exit .ms{color:var(--md-bg)!important}
+.b-danger,.field-err{background:var(--md-bad)!important;color:#fff!important}
+.pal-row.on .pal-sub{color:var(--md-bg)!important}
+.pal-row.on .pal-ic{background:var(--md-bg)!important;color:var(--md-ink)!important;border-color:var(--md-bg)!important}
+
+/* toolbar admin yang previously cramped */
+.admin-top,.alp-head,.alp-tools,.feed-tools,.tools{
+  display:flex!important;gap:10px!important;align-items:center!important;flex-wrap:wrap!important;
+}
+.admin-top h2,.alp-head h2{flex:1!important;min-width:140px}
+.alp-search,.search-pill,.admin-search{
+  flex:1 1 240px!important;display:flex!important;align-items:center!important;gap:10px!important;
+  height:50px!important;min-height:50px!important;border-radius:var(--r-full)!important;
+  border:2px solid var(--md-ink)!important;padding:0 10px 0 17px!important;
+  box-shadow:3px 3px 0 var(--md-pop)!important;
+}
+.alp-search input,.search-pill input,.admin-search input,
+.admin-top input[type="text"],.admin-top input[type="search"]{
+  flex:1!important;min-width:0!important;width:100%!important;height:100%!important;
+  border:0!important;background:none!important;outline:none!important;box-shadow:none!important;
+  font:inherit!important;font-size:15px!important;font-weight:700!important;color:var(--md-ink)!important;
+  padding:0!important;border-radius:0!important;
+}
+.alp-search input::placeholder,.search-pill input::placeholder{color:var(--md-ink3)!important;font-weight:600!important}
+.sort-toggle,.admin-sort,.seg{
+  display:flex!important;gap:4px!important;padding:4px!important;flex:none!important;
+  border-radius:var(--r-full)!important;border:2px solid var(--md-ink)!important;
+  box-shadow:3px 3px 0 var(--md-pop)!important;height:auto!important;
+}
+.sort-toggle button,.admin-sort button,.seg button{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;
+  height:36px!important;padding:0 14px!important;border:0!important;border-radius:var(--r-full)!important;
+  background:none!important;cursor:pointer!important;font-family:var(--font-mono)!important;
+  font-size:10.5px!important;font-weight:700!important;letter-spacing:.06em!important;
+  text-transform:uppercase!important;color:var(--md-ink2)!important;box-shadow:none!important;
+}
+.sort-toggle .on,.admin-sort .on,.seg .on{background:var(--md-ink)!important;color:var(--md-bg)!important}
+.alp-sel{height:46px!important;border-radius:var(--r-full)!important;padding:0 15px!important;
+  border:2px solid var(--md-ink)!important;font-weight:700!important}
+
+/* grid statistik admin: 2 kolom mobile, 4 desktop, tanpa yatim */
+.stat-strip,.alp-meters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+@media(min-width:760px){.stat-strip,.alp-meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.stat-box,.alp-meter{border:2px solid var(--md-ink)!important;border-radius:var(--r-m)!important;
+  box-shadow:3px 3px 0 var(--md-pop)!important;padding:14px 16px!important}
+
+/* baris pilihan massal */
+.alp-check{border:2px solid var(--md-ink)!important;background:var(--md-s2)!important}
+.alp-check.on{background:var(--md-d1)!important}
+.alp-row.on{box-shadow:4px 4px 0 var(--md-d1)!important}
+.admin-item.fresh{box-shadow:4px 4px 0 var(--md-d2)!important}
+
+/* tombol bulat aksi di baris tulisan */
+.admin-row .btn.b-icon,.alp-row .btn.b-icon{
+  background:var(--md-s2)!important;border:2px solid var(--md-ink)!important;
+  box-shadow:3px 3px 0 var(--md-pop)!important;color:var(--md-ink)!important;
+}
+.admin-row .btn.b-danger,.alp-row .btn.b-danger{background:var(--md-bad)!important;color:#fff!important}
+
+/* fab & topbar */
+.fab{background:var(--md-s3)!important;color:var(--md-ink)!important;border:2px solid var(--md-ink)!important}
+.fab-admin{background:var(--md-d2)!important;color:var(--md-on-a)!important}
+.topbar{background:color-mix(in srgb,var(--md-bg) 90%,transparent)!important;border-bottom:3px solid var(--md-ink)!important}
+.tb-btn{background:var(--md-s3)!important;border:2px solid var(--md-ink)!important;color:var(--md-ink)!important}
+.tb-mark{background:var(--md-ink)!important;color:var(--md-bg)!important;box-shadow:3px 3px 0 var(--md-d1)!important}
+.tb-mark.armed{background:var(--md-d1)!important;color:var(--md-on-a)!important;box-shadow:3px 3px 0 var(--md-ink)!important}
+.moods{background:var(--md-s3)!important;border:2px solid var(--md-ink)!important}
+.mood-dot{border:2px solid var(--md-ink)!important}
+
+/* scrollbar ikut suasana */
+::-webkit-scrollbar-thumb{background:var(--md-ink)!important;background-clip:content-box!important}
+::-webkit-scrollbar-thumb:hover{background:var(--md-d1)!important;background-clip:content-box!important}
