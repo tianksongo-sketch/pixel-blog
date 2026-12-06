@@ -600,3 +600,9 @@ html:not(.icons-on) .ms{visibility:hidden}
   .tour-try{gap:8px}
   .tour-chip{width:48px;height:48px;border-radius:14px}
 }
+/* Mobile topbar and saved badge */
+.tb-moodchip{display:none;align-items:center;gap:7px;height:34px;padding:0 12px 0 6px;border-radius:999px;border:2px solid var(--md-ink);background:var(--md-s3);cursor:pointer;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--md-ink)}
+.tb-moodchip i{width:20px;height:20px;border-radius:50%;border:2px solid var(--md-ink);display:block;flex:none}
+@media(max-width:899px){.tb-moodchip{display:inline-flex}.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--md-bg)!important}.navbar{gap:0;padding:0 2px}.navbar a,.navbar button{padding:7px 0}.nav-ind{width:46px;height:26px}.nav-label{font-size:8.5px;letter-spacing:.04em}}
+[data-scrolling="1"] body::before,[data-scrolling="1"] .ticker-track{animation-play-state:paused}
+.cell{content-visibility:visible!important;contain-intrinsic-size:auto!important}

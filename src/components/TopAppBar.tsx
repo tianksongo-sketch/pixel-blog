@@ -21,6 +21,7 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
   const [sound, setSound] = useState(true);
   const [petal, setPetal] = useState(false);
   const [wig, setWig] = useState(0);
+  const active = moodOf(seed);
   const ringRef = useRef<SVGCircleElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   const isPost = typeof window !== "undefined" && window.location.pathname.startsWith("/post/");
@@ -98,6 +99,7 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
                   strokeDasharray={2 * Math.PI * 13} strokeDashoffset={2 * Math.PI * 13} transform="rotate(-90 16 16)" />
               </svg>
             )}
+            <button className="tb-moodchip" onClick={() => { setOpen(true); pop(620); }} aria-label={`Suasana aktif ${active.ro}, buka atlas`}><i style={{ background: active.bg }} aria-hidden="true" />{active.ro}</button>
             <div className="moods tb-desk" role="group" aria-label="Suasana cepat">
               {quick.map(e => (
                 <button key={e.id} className={`mood-dot${seed === e.id ? " on" : ""}`} style={{ background: e.bg }}
@@ -109,7 +111,7 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
               onClick={() => { setOpen(true); pop(620); }}>
               <Icon name="palette" size={19} />
             </button>
-            <span className="tb-wrap tb-desk">
+            <span className="tb-wrap tb-savebtn">
               <button className="tb-btn" aria-label={`Pustaka simpanan, ${libN} tulisan`} title="Pustaka simpanan"
                 onClick={() => { setLibOpen(true); pop(660); }}>
                 <Icon name="bookmark" size={19} fill={libN > 0} />
