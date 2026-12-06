@@ -2,8 +2,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { applyThemeDom, updateThemeMetas, type Mode } from "@/lib/theme";
+import { applyThemeDom, updateThemeMetas, isSeed, type Mode } from "@/lib/theme";
+import { readMood, writeMood } from "@/lib/mood";
 import { loadMotion, pop, chime, buzz } from "@/lib/motion";
+import { delight } from "@/lib/store";
 import { reducedMotion } from "@/lib/utils";
 import { Btn, Dialog, Icon, Sheet } from "./ui";
 
@@ -61,6 +63,11 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   useEffect(() => { try { if (localStorage.getItem(AK) === "1") setAdminUi(true); } catch {} }, []);
   useEffect(() => { if (initial.consent !== null) return; const t = setTimeout(() => setCSheet(true), 1100); return () => clearTimeout(t); }, []);
   useEffect(() => { const on = () => updateThemeMetas(seedRef.current); addEventListener("resize", on, { passive: true }); return () => removeEventListener("resize", on); }, []);
+  useEffect(() => {
+    const stored = readMood();
+    if (!stored || !isSeed(stored) || stored === seedRef.current) return;
+    applyThemeDom(stored); setSeed(stored);
+  }, []);
   useEffect(() => () => { if (armTimer.current) clearTimeout(armTimer.current); if (decayTimer.current) clearTimeout(decayTimer.current); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -81,7 +88,7 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   const setMode = useCallback((_m: Mode) => {}, []);
 
   const setTheme = useCallback((next: string, origin?: { x: number; y: number }) => {
-    const apply = () => { applyThemeDom(next); setSeed(next); pj("/api/theme", { seed: next, mode: "auto" }).catch(() => {}); };
+    const apply = () => { applyThemeDom(next); setSeed(next); writeMood(next); delight("mood"); pj("/api/theme", { seed: next, mode: "auto" }).catch(() => {}); };
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
     if (!reducedMotion() && doc.startViewTransition) {
       const x = origin?.x ?? innerWidth - 60, y = origin?.y ?? 40;
@@ -202,3 +209,4 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     </Ctx.Provider>
   );
 }
+
