@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ATLAS 96 — warna tradisional Jepang (khasanah Wada Sanzo, Seigensha)
-   Mesin palet bersifat malas: hanya suasana aktif yang dibangun saat muat,
-   sisanya dibangun terpotong ketika atlas dibuka. Luminance di-cache.
+   ATLAS 1152 — 96 warna tradisional Jepang × 12 skema harmoni.
+   Nama & nilai warna mengikuti khasanah Wada Sanzo (Seigensha, 1933–34).
+   Indeks ringan dibangun saat muat; palet penuh dibangun malas + LRU.
    ========================================================================== */
 
 export type Mode = "auto" | "light" | "dark";
@@ -109,19 +109,32 @@ const S: Swatch[] = [
   { k: "kurotobi", jp: "黒鳶", ro: "Kurotobi", hex: "#3B2F2F" }
 ];
 
-const BY = new Map(S.map(s => [s.k, s]));
+export type Harmony = { k: string; name: string; offs: [number, number, number, number]; lift: [number, number, number]; target: number };
 
-/* ---------- util warna dengan cache luminance ---------- */
+export const HARMONIES: Harmony[] = [
+  { k: "comp", name: "Komplementer", offs: [180, 150, 210, 30], lift: [.16, .32, .48], target: 4.6 },
+  { k: "triad", name: "Triadik", offs: [120, 240, 60, 300], lift: [.16, .32, .48], target: 4.6 },
+  { k: "split", name: "Belah", offs: [150, 210, 180, 330], lift: [.18, .36, .54], target: 4.6 },
+  { k: "tetra", name: "Tetradik", offs: [90, 180, 270, 45], lift: [.16, .32, .48], target: 4.6 },
+  { k: "square", name: "Bujur", offs: [90, 180, 270, 135], lift: [.14, .28, .44], target: 5.2 },
+  { k: "analog", name: "Analog", offs: [30, 330, 60, 300], lift: [.20, .40, .58], target: 4.4 },
+  { k: "warm", name: "Hangat", offs: [20, 40, 340, 60], lift: [.14, .30, .46], target: 4.8 },
+  { k: "cool", name: "Sejuk", offs: [320, 280, 180, 240], lift: [.18, .36, .54], target: 4.6 },
+  { k: "deep", name: "Pekat", offs: [180, 120, 240, 0], lift: [.08, .18, .30], target: 6.2 },
+  { k: "soft", name: "Lembut", offs: [160, 200, 140, 220], lift: [.26, .48, .66], target: 3.8 },
+  { k: "pop", name: "Kontras", offs: [180, 60, 300, 120], lift: [.12, .26, .40], target: 7.0 },
+  { k: "dusk", name: "Senja", offs: [200, 160, 220, 140], lift: [.20, .38, .56], target: 4.8 }
+];
+
+const BY = new Map(S.map(s => [s.k, s]));
+const HY = new Map(HARMONIES.map(h => [h.k, h]));
+
 const rgbCache = new Map<string, [number, number, number]>();
 const lumCache = new Map<string, number>();
 
 function rgb(h: string): [number, number, number] {
   let v = rgbCache.get(h);
-  if (!v) {
-    const n = parseInt(h.slice(1), 16);
-    v = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    rgbCache.set(h, v);
-  }
+  if (!v) { const n = parseInt(h.slice(1), 16); v = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; rgbCache.set(h, v); }
   return v;
 }
 const toHex = (r: number, g: number, b: number) =>
@@ -162,7 +175,6 @@ function fromHsl(h: number, s: number, l: number): string {
 const hueOf = (h: string) => toHsl(h)[0];
 const gap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 
-/* pencarian biner: 9 langkah, bukan 30 iterasi */
 function tune(color: string, against: string, target: number, dir: -1 | 1): string {
   if (ratio(color, against) >= target) return color;
   const to = dir < 0 ? "#000000" : "#FFFFFF";
@@ -182,7 +194,10 @@ const BRIGHT = ["nanohana", "kariyasu", "ominaeshi", "tamago", "kuchinashi", "ya
   "sakura", "sekichiku", "momohana", "momo", "sango", "araishu", "shishi", "byakuroku", "wakatake",
   "hisui", "mizu", "kamenozoki", "byakugun", "sora", "wasurenagusa", "fuji", "shion", "nadeshiko", "toki"];
 
-export type IndexEntry = { id: string; jp: string; ro: string; bg: string; family: Family; hue: number; dark: boolean };
+export type IndexEntry = {
+  id: string; cid: string; hk: string; jp: string; ro: string; harmony: string;
+  bg: string; family: Family; hue: number; dark: boolean;
+};
 export type Mood = IndexEntry & {
   name: string; combo: string;
   s1: string; s2: string; s3: string;
@@ -202,34 +217,47 @@ function familyOf(hex: string): Family {
   return "pink";
 }
 
-/* indeks ringan: satu toHsl per warna, tanpa tuning */
-export const INDEX: IndexEntry[] = S.map(s => {
+export const CANVASES = S.map(s => {
   const [h] = toHsl(s.hex);
-  return { id: s.k, jp: s.jp, ro: s.ro, bg: s.hex, family: familyOf(s.hex), hue: Math.round(h), dark: lum(s.hex) < 0.36 };
+  return { ...s, family: familyOf(s.hex), hue: Math.round(h), dark: lum(s.hex) < 0.36 };
 });
+const CV = new Map(CANVASES.map(c => [c.k, c]));
+
+export const INDEX: IndexEntry[] = [];
+for (const c of CANVASES) {
+  for (const h of HARMONIES) {
+    INDEX.push({
+      id: `${c.k}-${h.k}`, cid: c.k, hk: h.k, jp: c.jp, ro: c.ro, harmony: h.name,
+      bg: c.hex, family: c.family, hue: c.hue, dark: c.dark
+    });
+  }
+}
 const IDX = new Map(INDEX.map(e => [e.id, e]));
-const BUILT = new Map<string, Mood>();
+
+const LRU = new Map<string, Mood>();
+const LRU_MAX = 260;
 
 function build(id: string): Mood {
-  const hit = BUILT.get(id);
-  if (hit) return hit;
-  const sw = BY.get(id) ?? S[39];
-  const base = IDX.get(sw.k)!;
-  const bg = sw.hex;
+  const hit = LRU.get(id);
+  if (hit) { LRU.delete(id); LRU.set(id, hit); return hit; }
+  const e = IDX.get(id) ?? INDEX[0];
+  const c = CV.get(e.cid)!;
+  const h = HY.get(e.hk)!;
+  const bg = c.hex;
   const [H, Sv] = toHsl(bg);
-  const dark = base.dark;
+  const dark = c.dark;
 
   let ink = dark ? fromHsl(H, Math.min(0.2, Sv * 0.35), 0.965) : fromHsl(H, Math.min(0.45, Math.max(0.2, Sv * 0.6)), 0.085);
   ink = tune(ink, bg, 7.5, dark ? 1 : -1);
 
   const to = dark ? "#000000" : "#FFFFFF";
-  const s1 = mix(bg, to, 0.16), s2 = mix(bg, to, 0.32), s3 = mix(bg, to, 0.48);
+  const s1 = mix(bg, to, h.lift[0]), s2 = mix(bg, to, h.lift[1]), s3 = mix(bg, to, h.lift[2]);
 
   const pool = (dark ? BRIGHT : DEEP).map(k => BY.get(k)!).filter(Boolean);
   const used = new Set<string>();
   const picks: Swatch[] = [];
-  for (const off of [180, 118, 242, 62]) {
-    const want = (H + off) % 360;
+  for (const off of h.offs) {
+    const want = (H + off + 360) % 360;
     let best: Swatch | null = null, bd = Infinity;
     for (const p of pool) {
       if (used.has(p.k)) continue;
@@ -241,27 +269,31 @@ function build(id: string): Mood {
   while (picks.length < 4) { const p = pool.find(x => !used.has(x.k))!; used.add(p.k); picks.push(p); }
 
   const dir: -1 | 1 = dark ? 1 : -1;
-  const acc = picks.map(p => tune(p.hex, s1, 4.6, dir));
+  const acc = picks.map(p => tune(p.hex, s1, h.target, dir));
   const darkInk = fromHsl(H, 0.3, 0.07);
   const onA = ratio("#FFFFFF", acc[0]) >= ratio(darkInk, acc[0]) ? "#FFFFFF" : darkInk;
 
   const m: Mood = {
-    ...base,
-    name: `${sw.ro} × ${picks[0].ro}`,
-    combo: `${sw.ro} penuh, aksen ${picks[0].ro}, ${picks[1].ro}, ${picks[2].ro} & ${picks[3].ro}`,
+    ...e,
+    name: `${c.ro} · ${h.name}`,
+    combo: `${c.ro} penuh dengan aksen ${picks[0].ro}, ${picks[1].ro}, ${picks[2].ro} & ${picks[3].ro}`,
     s1, s2, s3, ink,
     ink2: mix(ink, bg, 0.24), ink3: mix(ink, bg, 0.44),
     line: mix(ink, bg, 0.76), line2: mix(ink, bg, 0.52), pop: mix(ink, bg, 0.38),
     a1: acc[0], a2: acc[1], a3: acc[2], a4: acc[3], onA,
-    bad: tune("#C3272B", s1, 4.6, dir)
+    bad: tune("#C3272B", s1, Math.max(4.6, h.target), dir)
   };
-  BUILT.set(id, m);
+  LRU.set(id, m);
+  if (LRU.size > LRU_MAX) { const first = LRU.keys().next().value; if (first) LRU.delete(first); }
   return m;
 }
 
-export function moodOf(id?: string | null): Mood { return build(IDX.has((id ?? "").toLowerCase()) ? (id as string).toLowerCase() : "yamabuki"); }
+export function moodOf(id?: string | null): Mood {
+  const k = (id ?? "").toLowerCase();
+  return build(IDX.has(k) ? k : "yamabuki-comp");
+}
 export function warm(ids: string[]): void { ids.forEach(build); }
-export function isBuilt(id: string): boolean { return BUILT.has(id); }
+export function harmoniesOf(cid: string): Mood[] { return HARMONIES.map(h => build(`${cid}-${h.k}`)); }
 
 export const FAMILIES: Array<{ id: Family | "semua" | "favorit"; label: string }> = [
   { id: "semua", label: "Semua" }, { id: "favorit", label: "Favorit" },
@@ -271,13 +303,19 @@ export const FAMILIES: Array<{ id: Family | "semua" | "favorit"; label: string }
 ];
 
 export const SEEDS = INDEX.map(e => e.id);
-export const QUICK = ["yamabuki", "sakura", "sora", "wakatake", "kurenai", "fuji", "torinoko", "sumi"];
 export const MOOD_COUNT = INDEX.length;
+export const CANVAS_COUNT = CANVASES.length;
+export const QUICK = ["yamabuki-comp", "sakura-triad", "sora-pop", "wakatake-analog", "kurenai-soft", "fuji-dusk", "torinoko-deep", "sumi-soft"];
 
 export function isSeed(s?: string | null): s is string { return !!s && IDX.has(s.toLowerCase()); }
 export function randomSeed(exclude?: string): string {
-  const pool = SEEDS.filter(s => s !== exclude);
-  return pool[Math.floor(Math.random() * pool.length)];
+  let id = exclude ?? "";
+  for (let i = 0; i < 8 && id === (exclude ?? ""); i++) id = INDEX[Math.floor(Math.random() * INDEX.length)].id;
+  return id;
+}
+export function randomOfCanvas(cid: string): string {
+  const h = HARMONIES[Math.floor(Math.random() * HARMONIES.length)];
+  return `${cid}-${h.k}`;
 }
 
 export function schemeVars(id?: string | null): { light: Vars; dark: Vars } {
@@ -320,7 +358,8 @@ export function applyThemeDom(id: string, _m?: Mode): void {
   const root = document.documentElement;
   Object.entries(schemeVars(id).light).forEach(([k, v]) => root.style.setProperty(`--md-${k}`, v));
   const m = moodOf(id);
-  root.dataset.mood = m.id;
+  root.dataset.mood = m.cid;
+  root.dataset.harmony = m.hk;
   root.dataset.tone = m.dark ? "dark" : "light";
   updateThemeMetas(id);
 }
