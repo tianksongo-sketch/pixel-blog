@@ -4,7 +4,6 @@ import { listCards } from "@/lib/db";
 import { defaultOgImage, SITE_DESC } from "@/lib/seo";
 import { TopAppBar } from "@/components/TopAppBar";
 import { Icon } from "@/components/ui";
-import { AdminGuide } from "@/components/AdminGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +39,6 @@ export default async function AboutPage() {
           <div className="stat-box"><b>{latest ? new Date(latest.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "—"}</b><span><Icon name="schedule" size={13} />Terbaru</span></div>
         </div>
 
-        <AdminGuide />
 
         <div className="sec-head"><h2>Yang bisa kamu lakukan</h2></div>
         <div className="article-body" style={{ marginTop: 0 }}>

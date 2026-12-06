@@ -9,7 +9,7 @@ import { useApp } from "./Providers";
 type UiComment = { id: string; name: string; text: string; ts: number; mine?: boolean };
 
 export function Comments({ postId, initial }: { postId: string; initial: UiComment[] }) {
-  const { name, saveName, requireConsent, snack, adminUi } = useApp();
+  const { name, saveName, requireConsent, snack } = useApp();
   const [list, setList] = useState<UiComment[]>(initial);
   const [canModerate, setCanModerate] = useState(false);
   const [text, setText] = useState("");
@@ -143,11 +143,6 @@ export function Comments({ postId, initial }: { postId: string; initial: UiComme
     <section className="cm-section" id="comments">
       <div className="cm-head">
         <h2>Komentar ({list.length})</h2>
-        {adminUi && !canModerate && (
-          <Link href="/admin" className="chip" onPointerDown={attachRipple}>
-            <Icon name="gavel" size={16} />Masuk untuk moderasi
-          </Link>
-        )}
         {canModerate && (
           <span className="badge-draft" title="Kamu bisa menghapus komentar siapa pun di halaman ini">
             <Icon name="gavel" size={13} />Mode moderasi

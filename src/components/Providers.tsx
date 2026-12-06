@@ -1,6 +1,5 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { applyThemeDom, updateThemeMetas, isSeed, type Mode } from "@/lib/theme";
 import { readMood, writeMood } from "@/lib/mood";
@@ -36,7 +35,6 @@ const BADGE_N = 5, TITLE_N = 3;
 const BADGE_WIN = 4500, TITLE_WIN = 3500, ARM_TTL = 14000;
 
 export function Providers({ initial, children }: { initial: Initial; children: ReactNode }) {
-  const router = useRouter();
   const [seed, setSeed] = useState(initial.seed);
   const [consent, setConsent] = useState(initial.consent);
   const [name, setName] = useState(initial.name);
@@ -60,7 +58,6 @@ export function Providers({ initial, children }: { initial: Initial; children: R
   const snack = useCallback((m: string) => setMsg({ m, id: Date.now() }), []);
   useEffect(() => { loadMotion(); }, []);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3400); return () => clearTimeout(t); }, [msg]);
-  useEffect(() => { try { if (localStorage.getItem(AK) === "1") setAdminUi(true); } catch {} }, []);
   useEffect(() => { if (initial.consent !== null) return; const t = setTimeout(() => setCSheet(true), 1100); return () => clearTimeout(t); }, []);
   useEffect(() => { const on = () => updateThemeMetas(seedRef.current); addEventListener("resize", on, { passive: true }); return () => removeEventListener("resize", on); }, []);
   useEffect(() => {
@@ -69,12 +66,6 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     applyThemeDom(stored); setSeed(stored);
   }, []);
   useEffect(() => () => { if (armTimer.current) clearTimeout(armTimer.current); if (decayTimer.current) clearTimeout(decayTimer.current); }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); router.push("/admin"); }
-    };
-    addEventListener("keydown", onKey); return () => removeEventListener("keydown", onKey);
-  }, [router]);
 
   const allowConsent = useCallback(async () => {
     try { const r = await pj("/api/consent", { allow: true, seed: seedRef.current }); if (!r.ok) throw new Error(); setConsent("1"); setHasVid(true); return true; }
@@ -209,4 +200,3 @@ export function Providers({ initial, children }: { initial: Initial; children: R
     </Ctx.Provider>
   );
 }
-

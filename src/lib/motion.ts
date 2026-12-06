@@ -52,7 +52,7 @@ function ac(): AudioContext | null {
 }
 
 /** Pop pendek — dipakai untuk tap, suka, ganti mood. */
-export function pop(freq = 520, dur = 0.11, gain = 0.05): void {
+export function pop(freq = 520, dur = 0.11, gain = 0.12): void {
   if (!current.sound) return;
   const c = ac(); if (!c) return;
   try {
@@ -79,7 +79,7 @@ export function chime(): void {
       const o = c.createOscillator(); const g = c.createGain();
       o.type = "triangle"; o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.045, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
       o.connect(g).connect(c.destination);
       o.start(t); o.stop(t + 0.22);

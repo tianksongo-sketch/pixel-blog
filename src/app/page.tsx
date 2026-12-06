@@ -4,7 +4,6 @@ import { getViews } from "@/lib/views";
 import { TopAppBar } from "@/components/TopAppBar";
 import { FeedView } from "@/components/FeedView";
 import { Ticker } from "@/components/Ticker";
-import { HeroTap } from "@/components/HeroTap";
 import { ResumePill } from "@/components/ResumePill";
 import { Icon } from "@/components/ui";
 
@@ -25,7 +24,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <TopAppBar title="F4KUYY" />
       <main className="container page">
         <section className="hero">
-          <HeroTap />
+          <span className="hero-kicker"><Icon name="bolt" size={13} />Catatan segar</span>
+          <h1 className="hero-title">Baca yang<br /><em>bikin penasaran.</em></h1>
           <p className="hero-sub">
             Tugas, wawancara, dan hal kecil yang ternyata punya cerita. Ditulis santai, dibaca cepat,
             dan seluruh layarnya bisa kamu ganti dengan sembilan puluh enam kombinasi warna tradisional Jepang.

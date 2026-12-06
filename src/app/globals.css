@@ -584,3 +584,19 @@ html:not(.icons-on) .ms{visibility:hidden}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   [data-reveal]{opacity:1!important;transform:none!important}
 }
+
+/* ---------- Mobile layout: keep the top bar focused ---------- */
+.tb-mob{display:none}
+@media(max-width:899px){
+  .tb-desk{display:none!important}
+  .navbar{display:flex;gap:2px;padding:0 4px}
+  .navbar a,.navbar button{padding:8px 0}
+  .nav-ind{width:42px;height:25px}
+  .nav-label{font-size:8px}
+}
+@media(max-width:640px){
+  .tour-card{padding:18px;max-width:calc(100vw - 28px)}
+  .tour-card h3{font-size:20px}
+  .tour-try{gap:8px}
+  .tour-chip{width:48px;height:48px;border-radius:14px}
+}

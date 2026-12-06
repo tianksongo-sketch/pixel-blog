@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { INDEX, QUICK, moodOf } from "@/lib/theme";
 import { loadMotion, setMotion, pop, buzz } from "@/lib/motion";
 import { onFrame } from "@/lib/perf";
@@ -15,8 +14,7 @@ import { useApp } from "./Providers";
 
 export function TopAppBar({ title, back = false, large = false }: { title: string; back?: boolean; large?: boolean }) {
   void large;
-  const router = useRouter();
-  const { seed, setTheme, adminUi, lockAdminUi } = useApp();
+  const { seed, setTheme } = useApp();
   const [open, setOpen] = useState(false);
   const [libOpen, setLibOpen] = useState(false);
   const [libN, setLibN] = useState(0);
@@ -100,46 +98,36 @@ export function TopAppBar({ title, back = false, large = false }: { title: strin
                   strokeDasharray={2 * Math.PI * 13} strokeDashoffset={2 * Math.PI * 13} transform="rotate(-90 16 16)" />
               </svg>
             )}
-            <div className="moods" role="group" aria-label="Suasana cepat">
+            <div className="moods tb-desk" role="group" aria-label="Suasana cepat">
               {quick.map(e => (
                 <button key={e.id} className={`mood-dot${seed === e.id ? " on" : ""}`} style={{ background: e.bg }}
                   aria-label={e.ro} aria-pressed={seed === e.id} title={`${e.jp} · ${e.ro}`}
                   onClick={ev => { setTheme(e.id); const m = moodOf(e.id); const c = centerOf(ev.currentTarget); burstAt(c.x, c.y, [m.a1, m.a2, m.a3], 8); buzz(8); }} />
               ))}
             </div>
-            <button className="tb-btn" data-tour="palette" aria-label="Atlas warna" title="Atlas warna · 96 suasana"
+            <button className="tb-btn tb-desk" data-tour="palette" aria-label="Atlas warna" title="Atlas warna · 96 suasana"
               onClick={() => { setOpen(true); pop(620); }}>
               <Icon name="palette" size={19} />
             </button>
-            <span className="tb-wrap">
+            <span className="tb-wrap tb-desk">
               <button className="tb-btn" aria-label={`Pustaka simpanan, ${libN} tulisan`} title="Pustaka simpanan"
                 onClick={() => { setLibOpen(true); pop(660); }}>
                 <Icon name="bookmark" size={19} fill={libN > 0} />
               </button>
               {libN > 0 && <span className="tb-badge" aria-hidden="true">{libN}</span>}
             </span>
-            <button className={`tb-btn${petal ? " on" : ""}`} aria-label={petal ? "Matikan hujan kelopak" : "Nyalakan hujan kelopak"}
+            <button className={`tb-btn tb-desk${petal ? " on" : ""}`} aria-label={petal ? "Matikan hujan kelopak" : "Nyalakan hujan kelopak"}
               title={petal ? "Kelopak aktif" : "Kelopak mati"} onClick={togglePetal}>
               <Icon name="local_florist" size={19} />
             </button>
-            <button className="tb-btn" aria-label="Panduan penggunaan" title="Panduan penggunaan"
+            <button className="tb-btn tb-desk" aria-label="Panduan penggunaan" title="Panduan penggunaan"
               onClick={() => { dispatchEvent(new Event("px:open-tour")); pop(700); }}>
               <Icon name="help" size={19} />
             </button>
-            <button className={`tb-btn${sound ? " on" : ""}`} aria-label={sound ? "Matikan suara" : "Nyalakan suara"}
+            <button className={`tb-btn tb-desk${sound ? " on" : ""}`} aria-label={sound ? "Matikan suara" : "Nyalakan suara"}
               title={sound ? "Suara aktif" : "Suara mati"} onClick={toggleSound}>
               <Icon name={sound ? "volume_up" : "volume_off"} size={19} />
             </button>
-            {adminUi && (<>
-              <button className="tb-btn tb-admin" aria-label="Buka Studio admin" title="Buka Studio admin"
-                onPointerDown={attachRipple} onClick={() => { buzz(10); pop(700); router.push("/admin"); }}>
-                <Icon name="edit" size={19} />
-              </button>
-              <button className="tb-btn tb-exit" aria-label="Keluar dari mode admin" title="Keluar dari mode admin"
-                onPointerDown={attachRipple} onClick={lockAdminUi}>
-                <Icon name="logout" size={19} />
-              </button>
-            </>)}
           </div>
         </div>
       </header>

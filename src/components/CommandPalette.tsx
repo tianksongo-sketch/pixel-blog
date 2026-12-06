@@ -12,7 +12,7 @@ type Item = { id: string; title: string; excerpt: string; labels: string[]; read
 type Row = { key: string; group: string; icon: string; title: string; sub: string; run: () => void };
 
 export function CommandPalette() {
-  const { seed, setTheme, adminUi, lockAdminUi, snack } = useApp();
+  const { seed, setTheme, snack } = useApp();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Item[]>([]);
@@ -56,10 +56,6 @@ export function CommandPalette() {
       { key: "a", group: "Aksi", icon: "info", title: "Tentang", sub: "Tentang blog ini", run: () => go("/about") },
       { key: "at", group: "Aksi", icon: "palette", title: "Buka atlas warna", sub: "96 suasana tradisional", run: () => { close(); dispatchEvent(new Event("px:open-theme")); } },
       { key: "r", group: "Aksi", icon: "casino", title: "Acak suasana", sub: "Kombinasi baru seketika", run: () => { setTheme(randomSeed(seed)); close(); } },
-      ...(adminUi ? [
-        { key: "st", group: "Aksi", icon: "edit_note", title: "Buka Studio", sub: "Panel admin", run: () => go("/admin") },
-        { key: "lo", group: "Aksi", icon: "logout", title: "Keluar mode admin", sub: "Kunci pintasan admin", run: () => { lockAdminUi(); close(); } }
-      ] : []),
       ...FAMILIES.filter(f => f.id !== "semua" && f.id !== "favorit").map(f => ({
         key: `f-${f.id}`, group: "Keluarga warna", icon: "filter_alt", title: f.label,
         sub: `${moods.filter(m => m.family === f.id).length} suasana · acak satu`,
@@ -75,7 +71,7 @@ export function CommandPalette() {
     const posts: Row[] = items.filter(i => !n || (i.title + i.excerpt + i.labels.join(" ")).toLowerCase().includes(n)).slice(0, 8)
       .map(i => ({ key: `p-${i.id}`, group: "Tulisan", icon: "article", title: i.title, sub: `${i.readMin} mnt baca`, run: () => go(`/post/${i.id}`) }));
     return [...posts, ...moodRows, ...acts.filter(a => !n || (a.title + a.sub).toLowerCase().includes(n))];
-  }, [q, items, seed, adminUi, close, go, setTheme, snack, lockAdminUi]);
+  }, [q, items, seed, close, go, setTheme, snack]);
 
   useEffect(() => { setCur(0); }, [q]);
   useEffect(() => {

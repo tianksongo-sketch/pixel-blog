@@ -6,7 +6,7 @@ import { AdminPower } from "@/components/AdminPower";
 import { AdminFix } from "@/components/AdminFix";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Studio", robots: { index: false, follow: false, nocache: true } };
+export const metadata: Metadata = { title: "Studio Admin", robots: { index: false, follow: false, nocache: true } };
 
 export default function AdminPage() {
   return (<>
